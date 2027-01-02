@@ -15,6 +15,7 @@ import {
     Camera,
     ChevronDown,
     LockKeyhole,
+    LogOut,
     RefreshCw,
     RotateCcw,
     Trash2,
@@ -507,6 +508,11 @@ const Account: React.FC<AccountProps> = ({
             day: 'numeric',
         })
         : t('account.hrt_start_set');
+    const handleSignOut = () => {
+        showDialog('confirm', t('core.acct.sign_out_confirm'), () => {
+            void session.signOut();
+        });
+    };
 
     return (
         <div className="pg on" id="p4" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
