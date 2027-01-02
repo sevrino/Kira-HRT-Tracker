@@ -512,6 +512,36 @@ const History: React.FC<HistoryProps> = ({
                     </button>
                 ))}
             </div>
+            {!isDesktop && (
+                <>
+                    <div className="cg history-dock-range" style={{ marginTop: 0 }}>
+                        {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
+                            <button
+                                type="button"
+                                key={id}
+                                className={rangePreset === id ? 'on' : ''}
+                                onClick={() => applyRangePreset(id)}
+                            >
+                                {presetLabel(id)}
+                            </button>
+                        ))}
+                    </div>
+                    {rangePreset === 'custom' ? (
+                        <div className="cg history-dock-range-custom" style={{ marginTop: 0 }}>
+                            {(['from', 'to'] as const).map(end => (
+                                <button
+                                    type="button"
+                                    key={end}
+                                    onClick={() => setRangeEditor(end)}
+                                >
+                                    {(end === 'from' ? rangeFrom : rangeTo)
+                                        ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
+                                </button>
+                            ))}
+                        </div>
+                    ) : null}
+                </>
+            )}
         </div>
     );
 
@@ -598,87 +628,6 @@ const History: React.FC<HistoryProps> = ({
                                 </div>
                             )}
                         </div>
-                    )}
-                    {!isDesktop && (
-                        <>
-                            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                <div className="hrow" style={{ alignItems: 'baseline' }}>
-                                    <div className="sub" style={{ margin: 0 }}>{t('timeline.stats')}</div>
-                                    {/* Reserved even outside selection mode: inserting this
-                                        line used to grow the stats card and shove the whole
-                                        virtual list down the instant batch mode opened. */}
-                                    <span
-                                        className="chip"
-                                        aria-live="polite"
-                                        style={{
-                                            padding: '4px 9px',
-                                            background: 'var(--secc)',
-                                            color: 'var(--onsecc)',
-                                            opacity: selectMode ? 1 : 0,
-                                            transform: selectMode ? 'none' : 'translateY(-3px)',
-                                            transition: 'opacity .2s ease, transform .25s cubic-bezier(.2,.9,.2,1)',
-                                            pointerEvents: 'none',
-                                        }}
-                                    >
-                                        {selectedIds.size} / {allEvents.length}
-                                    </span>
-                                </div>
-                                <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1, display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
-                                    <span className="tabular-nums">{rangeLabel || filter !== 'all' ? allEvents.length : stats.total}</span>
-                                    <small style={{ fontSize: 16, fontWeight: 600, color: 'var(--var)' }}>
-                                        {rangeLabel || filter !== 'all'
-                                            ? `/ ${stats.total} ${t('timeline.records')}`
-                                            : t('timeline.records')}
-                                    </small>
-                                </div>
-                                <div className="cg" style={{ marginTop: 4 }}>
-                                    {(isTransmasc
-                                        ? [
-                                            { value: 'all' as const, label: t('chart.range_all') },
-                                            { value: 't' as const, label: t('m3e.cat.hrt_ftm') },
-                                            { value: 'cycle' as const, label: t('m3e.cat.cycle') },
-                                        ]
-                                        : [
-                                            { value: 'all' as const, label: t('chart.range_all') },
-                                            { value: 'e2' as const, label: t('m3e.cat.hrt_mtf') },
-                                            { value: 'aa' as const, label: t('m3e.cat.aa') },
-                                        ]).map(option => (
-                                        <button type="button" key={option.value} className={filter === option.value ? 'on' : ''} onClick={() => setFilter(option.value)}>
-                                            {option.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
-                            <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                <div className="sub" style={{ margin: 0 }}>{t('timeline.filter_title')}</div>
-                                <div className="cg" style={{ marginTop: 0 }}>
-                                    {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
-                                        <button
-                                            type="button"
-                                            key={id}
-                                            className={rangePreset === id ? 'on' : ''}
-                                            onClick={() => applyRangePreset(id)}
-                                        >
-                                            {presetLabel(id)}
-                                        </button>
-                                    ))}
-                                </div>
-                                {rangePreset === 'custom' ? (
-                                    <div className="cg" style={{ marginTop: 0 }}>
-                                        {(['from', 'to'] as const).map(end => (
-                                            <button
-                                                type="button"
-                                                key={end}
-                                                onClick={() => setRangeEditor(end)}
-                                            >
-                                                {(end === 'from' ? rangeFrom : rangeTo)
-                                                    ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
-                                            </button>
-                                        ))}
-                                    </div>
-                                ) : null}
-                            </div>
-                        </>
                     )}
                     {isDesktop ? summaryCard : null}
                     {showBackupBanner ? (

@@ -1243,7 +1243,46 @@ body:not(.desktop) .phone:has(.history-page) > .scroll {
 }
 body:not(.desktop) .history-page {
     padding-top: 0;
-    padding-bottom: calc(136px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    padding-bottom: calc(152px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+}
+body:not(.desktop) .history-floating-dock-card .history-dock-range {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100%;
+    margin-top: 0 !important;
+}
+body:not(.desktop) .history-floating-dock-card .history-dock-range-custom {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100%;
+    margin-top: 0 !important;
+}
+body:not(.desktop) .history-floating-dock-card .history-dock-range > button,
+body:not(.desktop) .history-floating-dock-card .history-dock-range-custom > button {
+    width: 100%;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 4px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+    justify-content: center;
+    text-align: center;
+}
+body:not(.desktop) .history-page .li {
+    gap: 10px !important;
+    padding: 10px 12px !important;
+}
+body:not(.desktop) .history-page .li .ic {
+    width: 38px !important;
+    height: 38px !important;
+    flex: none;
+}
+body:not(.desktop) .history-page .li .t b {
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    word-break: keep-all;
 }
 @keyframes floating-dock-in {
     from {
@@ -1259,9 +1298,12 @@ body:not(.desktop) .history-floating-dock-card {
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
     z-index: 40;
     margin: 0;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    border-radius: 24px !important;
     background: color-mix(in srgb, var(--bg) 90%, var(--sc));
     backdrop-filter: blur(12px);
     border: 1px solid color-mix(in srgb, var(--pri) 16%, var(--sch));
