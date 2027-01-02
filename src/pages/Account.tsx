@@ -15,7 +15,6 @@ import {
     Camera,
     ChevronDown,
     LockKeyhole,
-    LogOut,
     RefreshCw,
     RotateCcw,
     Trash2,
@@ -505,11 +504,6 @@ const Account: React.FC<AccountProps> = ({
             day: 'numeric',
         })
         : t('account.hrt_start_set');
-    const handleSignOut = () => {
-        showDialog('confirm', t('core.acct.sign_out_confirm'), () => {
-            void session.signOut();
-        });
-    };
 
     return (
         <div className="pg on" id="p4" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -696,13 +690,6 @@ const Account: React.FC<AccountProps> = ({
                             <div className="tile b" data-m style={{ ['--mo' as string]: '28px', minHeight: 104 }}>
                                 <span className="n">{summary ? summary.labCount : '—'}</span>
                                 <span className="l">{t('core.acct.labs')}</span>
-                            </div>
-                        </div>
-
-                        <div className="list">
-                            <div className="li danger" role="button" tabIndex={0} onClick={handleSignOut} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSignOut(); } }}>
-                                <span className="ic err"><Icon icon={LogOut} size={22} /></span>
-                                <div className="t"><b>{t('core.acct.sign_out')}</b></div>
                             </div>
                         </div>
 
