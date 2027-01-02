@@ -696,6 +696,60 @@ const Account: React.FC<AccountProps> = ({
                             </div>
                         </div>
                     </div>
+
+
+                    <div className="d-col">
+                        <div className="sync">
+                            <div className="t">
+                                <b>{t('sync.title')}</b>
+                                <span>
+                                    {lastSyncedAt !== null
+                                        ? t('sync.last_synced').replace('{time}', new Date(lastSyncedAt).toLocaleTimeString())
+                                        : t('sync.never')}
+                                </span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={onSyncNow}
+                                disabled={syncStatus === 'syncing'}
+                                className="btn t"
+                                style={{
+                                    opacity: syncStatus === 'syncing' ? .5 : 1,
+                                    minWidth: 104,
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <Icon icon={RefreshCw} size={16} className={syncStatus === 'syncing' ? 'animate-spin' : ''} />
+                                <span>{t('sync.now')}</span>
+                            </button>
+                        </div>
+
+                        <div className="list">
+                            <div className="li" role="button" tabIndex={0} onClick={() => onNavigate('settings-mcp')} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate('settings-mcp'); } }}>
+                                <span className="ic p"><SpriteIcon id="link" /></span>
+                                <div className="t"><b>{t('mcp.title')}</b><span className="s">{t('mcp.row_desc')}</span></div>
+                                <SpriteIcon id="chev" />
+                            </div>
+                            <div className="li" role="button" tabIndex={0} onClick={onNavigateToSecurity} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigateToSecurity(); } }}>
+                                <span className="ic"><SpriteIcon id="shield" /></span>
+                                <div className="t"><b>{t('settings.security')}</b><span className="s">{t('settings.security_desc')}</span></div>
+                                <SpriteIcon id="chev" />
+                            </div>
+                        </div>
+
+                        <div className="list">
+                            <div className="li danger" role="button" tabIndex={0} onClick={handleSignOut} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSignOut(); } }}>
+                                <span className="ic err"><Icon icon={LogOut} size={22} /></span>
+                                <div className="t"><b>{t('core.acct.sign_out')}</b></div>
+                            </div>
+                        </div>
+
+                        <footer className="foot acct-foot-desktop">
+                            <a href="https://kiramyao.com" target="_blank" rel="noopener noreferrer">Powered by KiraEqual</a>
+                            <span aria-hidden="true"> · </span>
+                            <a href="https://status.kiramyao.com/" target="_blank" rel="noopener noreferrer">Status</a>
+                        </footer>
+                    </div>
                 </div>
             ) : (
                 // The page heading above already says "Account"; the card here
@@ -708,9 +762,10 @@ const Account: React.FC<AccountProps> = ({
                 </div>
             )}
 
-            {/* One footer for both states, after the columns, not in the middle of
-                the account content. The mark links to the project's site. */}
-            <footer className="foot" style={{ marginTop: 'auto', paddingTop: 24 }}>
+            {/* Mobile (or signed-out) footer at page bottom; on desktop signed-in
+                view it sits at the bottom of the right column so the two columns
+                scroll independently without shifting the whole page. */}
+            <footer className={`foot${session ? ' acct-foot-mobile' : ''}`} style={{ marginTop: 'auto', paddingTop: 24 }}>
                 <a href="https://kiramyao.com" target="_blank" rel="noopener noreferrer">Powered by KiraEqual</a>
                 <span aria-hidden="true"> · </span>
                 <a href="https://status.kiramyao.com/" target="_blank" rel="noopener noreferrer">Status</a>

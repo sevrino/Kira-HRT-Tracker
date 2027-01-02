@@ -1451,14 +1451,14 @@ const AppContent = () => {
                 />
                 <div
                     key={currentView}
-                    className={`flex-1 flex flex-col ${transitionDirection === 'backward' ? 'view-enter-backward' : 'view-enter-forward'}`}
+                    className={`flex-1 flex flex-col min-h-0 ${transitionDirection === 'backward' ? 'view-enter-backward' : 'view-enter-forward'}`}
                 >
                     {/* Full-bleed, and each page owns its own measure: most cap at 2xl,
                         and the dashboard widens once there is a chart to show. A shared
                         cap here would fight those per-page decisions, and the sticky
                         headers inside each page need to span the column they stick
                         within. */}
-                    <div ref={swipeSurfaceRef} className="w-full flex-1 flex flex-col">
+                    <div ref={swipeSurfaceRef} className="w-full flex-1 flex flex-col min-h-0">
                     {currentView === 'home' && (
                         <Home
                             t={t}

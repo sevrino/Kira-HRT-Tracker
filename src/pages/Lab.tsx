@@ -20,7 +20,7 @@ import { TimePage } from '../components/TimePage';
 import { useBackHandler } from '../utils/native/nativeBack';
 import { v4 as uuidv4 } from 'uuid';
 import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
-import { AdaptiveSheet } from '../ui/proto';
+import { AdaptiveSheet, useMediaQuery } from '../ui/proto';
 import { Icon as SpriteIcon } from '../ui/SvgDefs';
 import { useScrollParent } from '../hooks/useScrollParent';
 
@@ -164,7 +164,7 @@ const LabItemRow: React.FC<{
 
     return (
         <div className="li" role="button" tabIndex={0} style={{ borderRadius: radius }} onClick={() => onOpen(res)} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(res); } }}>
-            <span className={`ic ${tone}`} aria-hidden="true" style={{ width: 50, height: 50 }}>
+            <span className={`ic ${tone}`} aria-hidden="true">
                 <SpriteIcon id="drop" />
             </span>
             <div className="t">
@@ -185,7 +185,8 @@ const ResultList: React.FC<{
     onOpen: (res: LabResult) => void;
     scrollParent: HTMLElement | null;
     headerAction?: React.ReactNode;
-}> = ({ rows, lang, t, onOpen, scrollParent, headerAction }) => {
+    scrollKey: string;
+}> = ({ rows, lang, t, onOpen, scrollParent, headerAction, scrollKey }) => {
     const zone = useDeviceTimeZone();
     const dayLabel = useMemo(() => createDayLabelFormatter(lang, zone), [lang, zone]);
     const sections = useMemo(() => {
@@ -244,6 +245,7 @@ const ResultList: React.FC<{
             <div className="list bigic">
                 {scrollParent ? (
                     <Virtuoso
+                        key={scrollKey}
                         customScrollParent={scrollParent}
                         data={sections}
                         computeItemKey={(_, section) => section.key}
@@ -366,6 +368,9 @@ const Lab: React.FC<LabProps> = ({
     const { showDialog } = useDialog();
     const rootRef = useRef<HTMLDivElement>(null);
     const scrollParent = useScrollParent(rootRef);
+    const isDesktop = useMediaQuery('(min-width: 760px)');
+    const [rightScrollEl, setRightScrollEl] = useState<HTMLDivElement | null>(null);
+    const listScrollParent = isDesktop ? (rightScrollEl ?? scrollParent) : scrollParent;
 
     // Which record the sheet is editing (null = the add form). The sheet is open
     // when either this or the App's FAB flag says so.
@@ -938,7 +943,7 @@ const Lab: React.FC<LabProps> = ({
                             </div>
                         </div>
 
-                        <div className="d-col" id="examSide">
+                        <div className="d-col" id="examSide" ref={setRightScrollEl}>
                             {hormoneAdvisory && <HormoneLevelAdvisoryLine advisory={hormoneAdvisory} t={t} />}
 
                             {/*
@@ -981,6 +986,33 @@ const Lab: React.FC<LabProps> = ({
                                             className="btn x lab-side-clear-btn"
                                             style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12, fontWeight: 600 }}
                                         >
+                                            {t('lab.clear_all')}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                            {labResults.length === 0 ? (
+                                <>
+                                    {!isDesktop && <div className="lab" style={{ marginTop: 0 }}>{t('lab.title')}</div>}
+                                    <div className="card">
+                                        <div className="empty">
+                                            <BloodVial level={0} mode={isTransmasc ? 'transmasc' : 'transfem'} size={64} />
+                                            <p style={{ marginTop: 10 }}>{t('lab.empty')}</p>
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <ResultList rows={labRows} lang={lang} t={t} onOpen={openLabResult} scrollParent={listScrollParent} scrollKey={isDesktop ? 'desk' : 'mob'} />
+                                    {!isDesktop && (
+                                        <div className="hrow" style={{ justifyContent: 'flex-end' }}>
+                                            <button type="button" onClick={onClearLabResults} className="btn x" style={{ color: 'var(--err)' }}>
+                                                {t('lab.clear_all')}
+                                            </button>
+                                        </div>
+                                    )}
+                                </>
+                            )}
                                             {t('lab.clear_all')}
                                         </button>
                                     )}

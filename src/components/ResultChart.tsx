@@ -1136,7 +1136,7 @@ const ResultChart = ({
             </div>
 
             {/* Plot */}
-            <div ref={setPlotEl} className={`result-chart-plot relative -mx-3 md:-mx-4 select-none touch-pan-y ${dashboardMockup ? 'h-[clamp(11.5rem,28dvh,19rem)] md:h-[clamp(12rem,30dvh,20rem)]' : tall ? 'h-[15rem] md:h-[18rem]' : 'h-64 md:h-72'}`}>
+            <div ref={setPlotEl} className={`hrt-chart-plot relative -mx-3 md:-mx-4 select-none touch-pan-y ${dashboardMockup ? 'h-[clamp(11.5rem,28dvh,19rem)] md:h-[clamp(12rem,30dvh,20rem)]' : tall ? 'h-[15rem] md:h-[18rem]' : 'h-64 md:h-72'}`}>
 
 
                 {width > 0 && (
