@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 type Fold = { kind: 'none' } | { kind: 'tabletop' | 'book'; hinge: string };
 
@@ -33,12 +33,17 @@ function readFold(): Fold {
     return isTabletop ? { kind: 'tabletop', hinge: '50dvh' } : { kind: 'book', hinge: '50vw' };
 }
 
-/** Publishes the hinge to foldable.css as a class on `<html>` and `--hinge`. */
-export function useFoldPosture(): void {
+/**
+ * Publishes the hinge to foldable.css as a class on `<html>` and `--hinge`.
+ * Returns whether the device is in the tabletop posture.
+ */
+export function useFoldPosture(): boolean {
+    const [isTabletop, setIsTabletop] = useState(() => readFold().kind === 'tabletop');
     useEffect(() => {
         const root = document.documentElement;
         const apply = () => {
             const fold = readFold();
+            setIsTabletop(fold.kind === 'tabletop');
             root.classList.toggle('fold-tabletop', fold.kind === 'tabletop');
             root.classList.toggle('fold-book', fold.kind === 'book');
             if (fold.kind === 'none') root.style.removeProperty('--hinge');
@@ -57,4 +62,5 @@ export function useFoldPosture(): void {
             queries.forEach(query => query.removeEventListener('change', apply));
         };
     }, []);
+    return isTabletop;
 }
