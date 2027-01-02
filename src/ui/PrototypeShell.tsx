@@ -207,6 +207,7 @@ export function PrototypeShell({
     activeId,
     onNavigate,
     navSide,
+    foldSplit = false,
     scrollRef,
     fab,
     children,
@@ -215,6 +216,7 @@ export function PrototypeShell({
     activeId: string;
     onNavigate: (id: string) => void;
     navSide: LandscapeNavSide;
+    foldSplit?: boolean;
     scrollRef?: RefObject<HTMLDivElement | null>;
     /** Omitted on Settings and Account, which have no page-level primary action. */
     fab?: ShellFab | null;
@@ -448,7 +450,7 @@ export function PrototypeShell({
     const hideNavigation = activeId === 'home' && barOpen && barLayout.hideNav;
 
     return (
-        <div className={`phone nav-side-${navSide}${activeId === 'home' ? ' home-shell' : ''}${activeId !== 'home' && navDrawerOpen ? ' nav-drawer-open' : ''}${hideNavigation ? ' quick-dose-nav-hidden' : ''}`} ref={phoneRef}>
+        <div className={`phone nav-side-${navSide}${activeId === 'home' ? ' home-shell' : ''}${foldSplit ? ' fold-split-nav' : ''}${(activeId !== 'home' || foldSplit) && navDrawerOpen ? ' nav-drawer-open' : ''}${hideNavigation ? ' quick-dose-nav-hidden' : ''}`} ref={phoneRef}>
             <div className="scroll" ref={scrollRef ?? fallbackScrollRef}>
                 {children}
             </div>
@@ -598,7 +600,7 @@ export function PrototypeShell({
                 )
             ) : null}
 
-            {activeId !== 'home' && (
+            {(activeId !== 'home' || foldSplit) && (
                 <>
                     <button
                         type="button"
@@ -620,7 +622,7 @@ export function PrototypeShell({
                         onPointerMove={(e) => {
                             const g = navGestureRef.current;
                             if (!g || g.pointerId !== e.pointerId) return;
-                            const isSide = document.body.classList.contains('desktop');
+                            const isSide = document.body.classList.contains('desktop') || foldSplit;
                             if (isSide) {
                                 const isRight = e.currentTarget.closest('.phone')?.classList.contains('nav-side-right') ?? false;
                                 const dx = e.clientX - g.startX;
@@ -666,7 +668,7 @@ export function PrototypeShell({
                             navGestureRef.current = null;
                             if (!g || g.pointerId !== e.pointerId || !g.dragged) return;
                             try { e.currentTarget.releasePointerCapture(e.pointerId); } catch { /* ignore */ }
-                            const isSide = document.body.classList.contains('desktop');
+                            const isSide = document.body.classList.contains('desktop') || foldSplit;
                             const dt = Math.max(1, Date.now() - g.startT);
                             if (isSide) {
                                 const isRight = e.currentTarget.closest('.phone')?.classList.contains('nav-side-right') ?? false;
@@ -718,7 +720,7 @@ export function PrototypeShell({
                 const displayPos = navSlidePos !== null ? navSlidePos : activeIdx;
                 const highlightedIdx = navPreviewIndex !== null ? navPreviewIndex : activeIdx;
 
-                const isVerticalNav = () => document.body.classList.contains('desktop');
+                const isVerticalNav = () => document.body.classList.contains('desktop') || foldSplit;
 
                 const calcPos = (clientX: number, clientY: number) => {
                     const el = navRef.current;

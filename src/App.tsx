@@ -386,6 +386,25 @@ const AppContent = () => {
         navItems,
     } = useAppNavigation(initialView);
 
+    const [isFoldSplit, setIsFoldSplit] = useState(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return false;
+        return window.matchMedia('(min-width: 560px) and (max-width: 1023px) and (min-height: 561px) and (min-aspect-ratio: 7/10)').matches;
+    });
+    useEffect(() => {
+        if (typeof window === 'undefined' || !window.matchMedia) return;
+        const mql = window.matchMedia('(min-width: 560px) and (max-width: 1023px) and (min-height: 561px) and (min-aspect-ratio: 7/10)');
+        const onChange = (e: MediaQueryListEvent) => setIsFoldSplit(e.matches);
+        setIsFoldSplit(mql.matches);
+        mql.addEventListener('change', onChange);
+        return () => mql.removeEventListener('change', onChange);
+    }, []);
+    useEffect(() => {
+        if (isFoldSplit && currentView === 'history') {
+            handleViewChange('home');
+        }
+    }, [isFoldSplit, currentView, handleViewChange]);
+    const visibleNavItems = isFoldSplit ? navItems.filter(item => item.id !== 'history') : navItems;
+
 
     // --- Local UI State (Modals & Forms) ---
     const [isWeightModalOpen, setIsWeightModalOpen] = useState(false);
@@ -1420,9 +1439,10 @@ const AppContent = () => {
         {splash}
         <div style={revealStyle}>
         <PrototypeShell
-            items={navItems.map(item => ({ id: item.id, label: item.label }))}
+            items={visibleNavItems.map(item => ({ id: item.id, label: item.label }))}
             activeId={activeSection}
             navSide={landscapeNavSide}
+            foldSplit={isFoldSplit}
             onNavigate={(v) => {
                 resetSettingsView();
                 if (v === 'settings') setSettingsResetTick(t => t + 1);
@@ -1507,6 +1527,27 @@ const AppContent = () => {
                             onQuickDoseActionsChange={setQuickDoseActions}
                             syncStatus={coreSyncState.status}
                             syncRemoteRevision={coreSyncState.remoteRevision}
+                            rightPane={isFoldSplit ? (
+                                <History
+                                    embedded
+                                    t={t}
+                                    isQuickAddOpen={isQuickAddOpen}
+                                    setIsQuickAddOpen={setIsQuickAddOpen}
+                                    doseTemplates={doseTemplates}
+                                    onSaveEvent={e => {
+                                        if (events.find(p => p.id === e.id)) updateEvent(e);
+                                        else addEvent(e);
+                                    }}
+                                    onDeleteEvent={deleteEvent}
+                                    onDeleteEvents={deleteEvents}
+                                    onSaveTemplate={addTemplate}
+                                    onDeleteTemplate={deleteTemplate}
+                                    groupedEvents={groupedEvents}
+                                    doseDayCutoff={doseDayCutoff}
+                                    gelAdvanced={gelAdvanced}
+                                    isSignedIn={Boolean(coreSession.user)}
+                                />
+                            ) : undefined}
                         />
                     )}
 

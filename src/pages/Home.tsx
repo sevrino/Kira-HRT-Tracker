@@ -96,6 +96,8 @@ interface HomeProps {
     syncStatus?: CoreSyncStatus;
     /** Bumps when a cloud sync applies remote changes locally. */
     syncRemoteRevision?: number;
+    /** Optional integrated pane (e.g. full History on wide foldables). */
+    rightPane?: React.ReactNode;
 }
 
 /** Route → the sprite icon on a dose row. */
@@ -160,6 +162,7 @@ const Home: React.FC<HomeProps> = ({
     showHomeNextDose,
     showHomeChart,
     showHomeRecentDoses,
+    rightPane,
     quickDoseBarOpen,
     onQuickDoseBarClose,
     onQuickDoseActionsChange,
@@ -1215,7 +1218,11 @@ const Home: React.FC<HomeProps> = ({
                         </section>
                     </div>
 
-                    {showHomeRecentDoses && <div className="d-col home-recent-doses">
+                    {rightPane ? (
+                        <div className="d-col home-recent-doses home-integrated-history">
+                            {rightPane}
+                        </div>
+                    ) : showHomeRecentDoses && <div className="d-col home-recent-doses">
                         <div className="lab" style={{ marginTop: 2 }}>{t('orderbook.title')}</div>
                         <div className="list bigic">
                             {recent.map(event => {

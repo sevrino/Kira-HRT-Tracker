@@ -113,31 +113,573 @@
     body.desktop .phone.phone.home-shell .scroll { overflow-y: auto; }
 }
 
-/* The near-square inner screen of a book-style foldable. Some browsers never
-   report the fold, so the overview always keeps its cards off the centre line:
-   readings on the left page, the chart on the right. */
-@media (min-width: 560px) and (max-width: 767px) and (min-height: 561px) and (min-aspect-ratio: 7/10) {
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
-        display: grid;
-        grid-template-columns: calc(var(--hinge, 50vw) - 28px) minmax(0, 1fr);
-        grid-template-rows: auto auto auto 1fr;
-        gap: 0 16px;
-        align-items: start;
+/* The near-square inner screen of a book-style foldable or mini tablet.
+   Split into two panes: all portrait overview cards on the left (KPI tiles ->
+   chart -> dose heatmap) and full-height recent doses on the right. */
+@media (min-width: 560px) and (max-width: 1023px) and (min-height: 561px) and (min-aspect-ratio: 7/10) {
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell.fold-split-nav .scroll {
+        padding-bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
     }
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > * {
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+        height: calc(100dvh - 34px - max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+        min-height: 0;
+    }
+    html.fold-book:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid {
+        grid-template-columns: calc(var(--hinge, 50vw) - 28px) minmax(0, 1fr);
+        gap: 16px;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
         grid-column: 1;
-        margin-bottom: 12px;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid:not(:has(> .home-recent-doses)) > .d-col:not(.home-recent-doses) {
+        grid-column: 1 / -1;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses)::-webkit-scrollbar {
+        display: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .home-summary-tiles {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 10px;
+        width: 100%;
+        flex: 0 0 auto;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 108px !important;
+        padding: 12px !important;
+        border-radius: 24px;
+        min-width: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile .lab,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile .l {
+        font-size: 11.5px !important;
+        line-height: 1.25 !important;
+        white-space: nowrap;
+        word-break: keep-all;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile .val,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-primary-reading,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-secondary-reading-mobile,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-cpa-value {
+        font-size: clamp(24px, 3.8vw, 28px) !important;
+        letter-spacing: -0.9px !important;
+        line-height: 1.05 !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile .val small,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-primary-reading small,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-cpa-value small {
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .home-cpa-warn,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .s {
+        font-size: 10.5px !important;
+        line-height: 1.2 !important;
+        white-space: normal;
+        word-break: keep-all;
     }
     html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
-        grid-column: 2;
-        grid-row: 1 / -1;
-        height: calc(100dvh - 148px - max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
-        margin-bottom: 0;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 220px;
+        width: 100%;
+        margin: 0;
+        padding: 12px 12px 10px;
+        overflow: hidden;
     }
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div { flex: 1; }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div {
+        flex: 1 1 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+    }
     html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .result-chart-plot {
-        flex: 1;
+        flex: 1 1 0;
         height: auto;
+        min-height: 150px;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card.home-dose-activity {
+        flex: 0 0 auto;
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 24px;
+        margin: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dose-activity-day {
+        max-height: 11px;
+        aspect-ratio: 1;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col.home-recent-doses {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        min-height: 0;
+        overflow: visible;
+        padding: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page.is-embedded {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        width: 100%;
+        padding: 0 !important;
+        margin: 0;
+        background: transparent;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-floating-dock-card {
+        position: absolute !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        z-index: 10;
+        width: 100%;
+        flex: 0 0 auto;
+        border: 1px solid color-mix(in srgb, var(--pri) 16%, var(--sch)) !important;
+        box-shadow: 0 8px 24px color-mix(in srgb, var(--pri) 12%, transparent) !important;
+        backdrop-filter: blur(16px) !important;
+        background: color-mix(in srgb, var(--bg) 90%, var(--sc)) !important;
+        animation: none !important;
+        border-radius: 26px !important;
+        padding: 12px 14px !important;
+        gap: 8px !important;
+        margin: 0 !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-floating-dock-card > .cg:not(.history-dock-range):not(.history-dock-range-custom) {
+        display: grid !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 5px !important;
+        width: 100%;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-floating-dock-card .cg button,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-floating-dock-card .history-dock-range > button,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-floating-dock-card .history-dock-range-custom > button {
+        width: 100%;
+        height: 32px !important;
+        min-height: 32px !important;
+        font-size: 12px !important;
+        padding: 0 6px !important;
+        border-radius: 16px;
+        white-space: nowrap;
+        justify-content: center;
+        text-align: center;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-floating-add-btn {
+        height: 30px !important;
+        min-height: 30px !important;
+        font-size: 11.5px !important;
+        padding: 0 10px !important;
+        gap: 4px !important;
+        white-space: nowrap;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        gap: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid > .history-side-panel {
+        display: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid > .d-col:not(.history-side-panel) {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        padding-bottom: 162px;
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 150px), transparent calc(100% - 118px));
+        mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 150px), transparent calc(100% - 118px));
+    }
+    /* Side-edge floating menu bar with 88px vertical grab handle on wide foldables */
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav {
+        position: fixed !important;
+        top: 50% !important;
+        bottom: auto !important;
+        left: 16px !important;
+        right: auto !important;
+        width: 58px !important;
+        height: auto !important;
+        min-width: 0 !important;
+        padding: 6px !important;
+        border-radius: 999px !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 0 !important;
+        z-index: 131;
+        transform: translate(-140%, -50%) scale(0.96);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: transform .32s var(--spring-settled), opacity .2s var(--spring-settled), visibility 0s linear .32s;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav.nav-side-right .nav {
+        left: auto !important;
+        right: 16px !important;
+        transform: translate(140%, -50%) scale(0.96);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav.nav-drawer-open .nav {
+        transform: translate(0, -50%) scale(1);
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: transform .36s var(--spring-settled), opacity .22s var(--spring-settled), visibility 0s;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav .nav-slide-pill {
+        display: block;
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        top: 6px;
+        bottom: auto;
+        width: auto;
+        height: calc((100% - 12px) / var(--nav-count, 3));
+        transform: translate3d(0, calc(var(--nav-pos, 0) * 100%), 0);
+        z-index: 0;
+        border-radius: 999px;
+        background: var(--pric);
+        pointer-events: none;
+        transition: transform .36s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav.is-sliding .nav-slide-pill {
+        transition: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav > button[data-nav-id="settings"] {
+        display: none !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav > button {
+        position: relative;
+        z-index: 1;
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 0 !important;
+        padding: 0 !important;
+        border-radius: 999px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: transparent !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-zone {
+        position: fixed;
+        left: 0;
+        right: auto;
+        top: 0;
+        bottom: 0;
+        margin: auto 0;
+        z-index: 135;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 26px;
+        height: min(140px, 40vh);
+        background: transparent;
+        border: 0;
+        outline: none;
+        box-shadow: none;
+        touch-action: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav.nav-side-right .nav-drawer-zone {
+        left: auto;
+        right: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-zone:focus,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-zone:focus-visible {
+        outline: none !important;
+        box-shadow: none !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-hint {
+        width: 4px;
+        height: 88px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--pri) 28%, var(--sch));
+        transition: transform .22s var(--spring-settled), background .2s var(--spring-settled), opacity .18s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-zone:active .nav-drawer-hint {
+        transform: translateX(2px);
+        background: color-mix(in srgb, var(--pri) 50%, var(--sch));
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav.nav-side-right .nav-drawer-zone:active .nav-drawer-hint {
+        transform: translateX(-2px);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav.nav-drawer-open .nav-drawer-zone {
+        pointer-events: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav.nav-drawer-open .nav-drawer-hint {
+        opacity: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 130;
+        display: block;
+        background: color-mix(in srgb, var(--on) 24%, transparent);
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .24s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.fold-split-nav .nav-drawer-backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid > .d-col:not(.history-side-panel)::-webkit-scrollbar {
+        display: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .lab {
+        background: transparent !important;
+        font-size: 11.5px;
+        padding: 8px 4px 4px !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li {
+        display: grid !important;
+        grid-template-columns: 32px minmax(0, 1fr) auto !important;
+        grid-template-rows: auto auto !important;
+        grid-template-areas:
+            "ic title amount"
+            "ic sub   time" !important;
+        align-items: center !important;
+        column-gap: 9px !important;
+        row-gap: 2px !important;
+        padding: 9px 10px !important;
+        background: var(--sc) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .lead {
+        grid-area: ic;
+        position: relative;
+        width: 32px !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .ic {
+        width: 32px !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
+        transition: opacity .24s var(--spring-effects), transform .34s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .lead.sel .ic {
+        opacity: 0;
+        transform: scale(0.72);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .sel-box {
+        position: absolute;
+        inset: 3px;
+        width: 26px !important;
+        height: 26px !important;
+        border-radius: 999px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform: scale(0.68);
+        transition: opacity .24s var(--spring-effects), transform .34s var(--spring-settled), background .2s var(--spring-effects), border-color .2s var(--spring-effects);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .lead.sel .sel-box {
+        opacity: 1;
+        transform: scale(1);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .sel-box svg {
+        width: 15px !important;
+        height: 15px !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-modes {
+        display: flex;
+        flex-direction: column;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-collapse {
+        display: grid;
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) scale(0.97);
+        pointer-events: none;
+        transition:
+            grid-template-rows .38s var(--spring-settled),
+            opacity .22s var(--spring-effects),
+            transform .36s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-collapse.is-filters {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        pointer-events: auto;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-modes.is-select .history-dock-collapse.is-filters {
+        grid-template-rows: 0fr;
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.97);
+        pointer-events: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-modes.is-select .history-dock-collapse.is-select {
+        grid-template-rows: 1fr;
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        pointer-events: auto;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-collapse-inner {
+        overflow: hidden;
+        min-height: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-count-chip {
+        background: var(--secc);
+        color: var(--onsecc);
+        padding: 2px 0;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        max-width: 0;
+        opacity: 0;
+        transform: scale(0.84);
+        transition:
+            max-width .32s var(--spring-settled),
+            padding .32s var(--spring-settled),
+            opacity .22s var(--spring-effects),
+            transform .32s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-count-chip.is-open {
+        max-width: 72px;
+        padding: 2px 7px;
+        opacity: 1;
+        transform: scale(1);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-select-btn {
+        transition:
+            background .22s var(--spring-effects),
+            color .22s var(--spring-effects),
+            transform .28s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-add-wrap {
+        overflow: hidden;
+        max-width: 112px;
+        opacity: 1;
+        transform: scale(1);
+        transition:
+            max-width .32s var(--spring-settled),
+            padding .32s var(--spring-settled),
+            margin-left .32s var(--spring-settled),
+            opacity .2s var(--spring-effects),
+            transform .28s var(--spring-settled);
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-dock-add-wrap.is-hidden {
+        max-width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        margin-left: -5px !important;
+        opacity: 0;
+        transform: scale(0.86);
+        pointer-events: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .t,
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .r {
+        display: contents !important;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .t b {
+        grid-area: title;
+        font-size: 12.5px !important;
+        line-height: 1.25 !important;
+        word-break: keep-all;
+        min-width: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .t .s {
+        grid-area: sub;
+        font-size: 10.5px !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .r b {
+        grid-area: amount;
+        font-size: 12px !important;
+        white-space: nowrap;
+        text-align: right;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .history-page .li .r .s {
+        grid-area: time;
+        font-size: 10.5px !important;
+        white-space: nowrap;
+        text-align: right;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses > .lab {
+        margin: 0 0 8px 2px;
+        font-size: 13px;
+        font-weight: 700;
+        flex: 0 0 auto;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses > .list.bigic {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses > .list.bigic::-webkit-scrollbar {
+        display: none;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li {
+        padding: 8px 10px;
+        border-radius: 18px;
+        gap: 10px;
+        background: color-mix(in srgb, var(--bg) 55%, var(--sc));
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .ic {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .t b {
+        font-size: 13px;
+        word-break: keep-all;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .t .s {
+        font-size: 11px;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .r {
+        text-align: right;
+        flex: 0 0 auto;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .r b {
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .r .s {
+        font-size: 11px;
+        white-space: nowrap;
     }
 }
 
