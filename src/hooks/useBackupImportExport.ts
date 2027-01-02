@@ -7,6 +7,7 @@ import { toLegacyExport } from '../utils/backup/legacyExport';
 import { gelProductsForMerge, readGelProducts, writeGelProductsDurably } from '../utils/gelProducts';
 import { decryptFeatherline, mapFeatherlineSnapshot } from '../utils/backup/featherlineBackup';
 import { saveTextFile } from '../utils/native/saveFile';
+import { toYmd } from '../utils/hrtStart';
 import { normalizeSyncState, type SyncState } from '../utils/backup/syncMerge';
 import type { ImportMode } from '../components/ImportSection';
 import type { RestorePreview, RestoreOutcome } from './useCoreSync';
@@ -302,7 +303,7 @@ export function useBackupImportExport({
     const handleExportConfirm = async (encrypt: boolean, customPassword?: string, legacy = false): Promise<string | null> => {
         const payload = buildExportPayload();
         const json = JSON.stringify(legacy ? toLegacyExport(payload) : payload, null, 2);
-        const dateStamp = new Date().toISOString().split('T')[0];
+        const dateStamp = toYmd(new Date());
 
         if (encrypt) {
             const { data, password } = await encryptData(json, customPassword);

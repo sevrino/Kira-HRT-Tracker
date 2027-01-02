@@ -1880,13 +1880,13 @@ const AppContent = () => {
             <AdaptiveSheet
                 open={isDataModalOpen}
                 onClose={() => setIsDataModalOpen(false)}
-                ariaLabel={lang === 'ko' ? '데이터 관리' : 'Data management'}
+                ariaLabel={t('data.title')}
                 hideCloseButton
                 hideHandle
             >
                 <div className="data-modal-body data-mgmt-modal-body">
                     <div className="data-modal-head">
-                        <h2 className="data-modal-title">{lang === 'ko' ? '데이터 관리' : 'Data management'}</h2>
+                        <h2 className="data-modal-title">{t('data.title')}</h2>
                         <button
                             type="button"
                             className="data-modal-clear-btn"
@@ -1963,14 +1963,14 @@ const AppContent = () => {
                 <div className="data-modal-body">
                     <div className="data-modal-head">
                         <h2 className="data-modal-title">{lang === 'ko' ? '복용 계획' : t('plan.title')}</h2>
-                        <div className="cg hrt-mode-toggle" role="group" aria-label={lang === 'ko' ? 'HRT 모드 전환' : 'Switch HRT mode'}>
+                        <div className="cg hrt-mode-toggle" role="group" aria-label={t('mode.switch')}>
                             <button
                                 type="button"
                                 className={mode === 'transfem' ? 'on' : ''}
                                 aria-pressed={mode === 'transfem'}
                                 onClick={() => setMode('transfem')}
                             >
-                                {lang === 'ko' ? '여성화 HRT' : 'Feminizing'}
+                                {t('mode.tab_transfem')}
                             </button>
                             <button
                                 type="button"
@@ -1978,7 +1978,7 @@ const AppContent = () => {
                                 aria-pressed={mode === 'transmasc'}
                                 onClick={() => setMode('transmasc')}
                             >
-                                {lang === 'ko' ? '남성화 HRT' : 'Masculinizing'}
+                                {t('mode.tab_transmasc')}
                             </button>
                         </div>
                     </div>
@@ -2358,7 +2358,7 @@ const AppContent = () => {
                     className={`home-quick-panel-zone${quickPanelOpen ? ' is-hidden' : ''}`}
                     aria-expanded={quickPanelOpen}
                     aria-controls="home-quick-panel"
-                    aria-label={lang === 'ko' ? '빠른 메뉴 열기' : 'Open quick panel'}
+                    aria-label={t('quick.open')}
                     onPointerDown={onQuickHandleDown}
                     onPointerMove={onQuickHandleMove}
                     onPointerUp={onQuickHandleUp}
@@ -2405,7 +2405,7 @@ const AppContent = () => {
                                 }}
                             >
                                 <Icon icon={Share2} size={15} />
-                                <span className="home-quick-panel-util-share-label">{lang === 'ko' ? '공유' : 'Share'}</span>
+                                <span className="home-quick-panel-util-share-label">{shareCopy.action}</span>
                             </button>
                             <button
                                 type="button"
@@ -2459,7 +2459,7 @@ const AppContent = () => {
                             }}
                         >
                             <Icon icon={Activity} size={17} />
-                            <span>{lang === 'ko' ? '체중' : 'Weight'}</span>
+                            <span>{t('status.weight')}</span>
                         </button>
                         <button
                             type="button"
@@ -2481,7 +2481,7 @@ const AppContent = () => {
                             }}
                         >
                             <Icon icon={Database} size={17} />
-                            <span>{lang === 'ko' ? '데이터 관리' : 'Data'}</span>
+                            <span>{t('quick.data')}</span>
                         </button>
                         <button
                             type="button"
@@ -2544,7 +2544,7 @@ const AppContent = () => {
                                 <div
                                     className="home-quick-panel-mode-toggle"
                                     role="group"
-                                    aria-label={lang === 'ko' ? 'HRT 모드 전환' : 'Switch HRT mode'}
+                                    aria-label={t('mode.switch')}
                                 >
                                     <button
                                         type="button"
@@ -2552,7 +2552,7 @@ const AppContent = () => {
                                         aria-pressed={mode === 'transfem'}
                                         onClick={() => setMode('transfem')}
                                     >
-                                        {lang === 'ko' ? '여성화' : 'MtF'}
+                                        {t('mode.short_transfem')}
                                     </button>
                                     <button
                                         type="button"
@@ -2560,7 +2560,7 @@ const AppContent = () => {
                                         aria-pressed={mode === 'transmasc'}
                                         onClick={() => setMode('transmasc')}
                                     >
-                                        {lang === 'ko' ? '남성화' : 'FtM'}
+                                        {t('mode.short_transmasc')}
                                     </button>
                                 </div>
                                 <button
@@ -2568,19 +2568,19 @@ const AppContent = () => {
                                     className="home-quick-panel-link"
                                     onClick={() => { closeQuickPanel(); setMedPlanAddRequestId(0); setIsMedPlanModalOpen(true); }}
                                 >
-                                    {lang === 'ko' ? '관리' : t('nav.settings')}
+                                    {t('quick.manage')}
                                 </button>
                             </div>
                         </div>
                         {quickAllPlans.length === 0 ? (
                             <div className="home-quick-panel-plan-empty">
-                                <span>{lang === 'ko' ? '등록된 복용 계획이 없어요' : 'No medication plans yet'}</span>
+                                <span>{t('quick.plan_empty')}</span>
                                 <button
                                     type="button"
                                     className="home-quick-panel-link"
                                     onClick={() => { closeQuickPanel(); setMedPlanAddRequestId(id => id + 1); setIsMedPlanModalOpen(true); }}
                                 >
-                                    {lang === 'ko' ? '추가' : t('btn.add')}
+                                    {t('quick.add')}
                                 </button>
                             </div>
                         ) : (
@@ -2589,12 +2589,12 @@ const AppContent = () => {
                                     const st = quickPlanStatusById.get(plan.id);
                                     const planTitle = plan.alias || t(`ester.${plan.ester}`);
                                     const cadence = plan.mode === 'hours'
-                                        ? (lang === 'ko' ? `${plan.intervalHours ?? 12}시간마다` : `Every ${plan.intervalHours ?? 12}h`)
+                                        ? t('plan.sum.hours').replace('{h}', String(plan.intervalHours ?? 12))
                                         : plan.mode === 'days'
-                                            ? (lang === 'ko' ? `${plan.everyDays ?? 1}일마다` : `Every ${plan.everyDays ?? 1}d`)
-                                            : (lang === 'ko' ? '매일' : 'Daily');
+                                            ? t('plan.sum.days').replace('{d}', String(plan.everyDays ?? 1))
+                                            : t('quick.daily');
                                     const sub = !plan.enabled
-                                        ? (lang === 'ko' ? '꺼짐' : 'Off')
+                                        ? t('quick.off')
                                         : st?.nextDueUtcMs
                                             ? `${plan.dose} · ${formatQuickAlertTime(st.nextDueUtcMs)}`
                                             : `${plan.dose} · ${cadence}`;
@@ -2613,7 +2613,7 @@ const AppContent = () => {
                                                         onClick={() => { logQuickPanelTemplate(quickEntry); closeQuickPanel(); }}
                                                     >
                                                         <SpriteIcon id={QUICK_ROUTE_ICON_ID[plan.route ?? 'oral'] ?? 'pill'} />
-                                                        <span>{lang === 'ko' ? '기록' : 'Log'}</span>
+                                                        <span>{t('quick.log')}</span>
                                                     </button>
                                                 )}
                                                 <Switch
@@ -2632,7 +2632,7 @@ const AppContent = () => {
                     {/* Middle: One UI-style notification / alert center */}
                     <div className="home-quick-panel-alerts">
                         <div className="home-quick-panel-alerts-head">
-                            <span>{lang === 'ko' ? '알림센터' : 'Notifications'}</span>
+                            <span>{t('quick.notifications')}</span>
                             {quickAlertCount > 0 && (
                                 <span className="home-quick-panel-badge">{quickAlertCount}</span>
                             )}
@@ -2640,7 +2640,7 @@ const AppContent = () => {
                         {quickAlertCount === 0 ? (
                             <div className="home-quick-panel-alert-empty">
                                 <Icon icon={Clock3} size={15} />
-                                <span>{lang === 'ko' ? '현재 표시할 알림이 없어요' : 'No active notifications'}</span>
+                                <span>{t('quick.notifications_empty')}</span>
                             </div>
                         ) : (
                             <div className="home-quick-panel-patches">
@@ -2663,10 +2663,10 @@ const AppContent = () => {
                                 {quickPlanAlerts.map(({ plan, status, nextDueUtcMs }) => {
                                     const planTitle = plan.alias || t(`ester.${plan.ester}`);
                                     const statusText = status === 'overdue'
-                                        ? (lang === 'ko' ? '예정 시간 지남' : 'Overdue')
+                                        ? t('quick.overdue')
                                         : status === 'due_soon'
-                                            ? (lang === 'ko' ? '곧 예정' : 'Due soon')
-                                            : (lang === 'ko' ? '다음 예정' : 'Upcoming');
+                                            ? t('quick.due_soon')
+                                            : t('quick.upcoming');
                                     const dueLabel = nextDueUtcMs !== null ? `${statusText} · ${formatQuickAlertTime(nextDueUtcMs)}` : statusText;
                                     const quickEntry = quickPlanEntries.find(entry => entry.medPlanId === plan.id);
                                     return (
@@ -2682,7 +2682,7 @@ const AppContent = () => {
                                                     onClick={() => { logQuickPanelTemplate(quickEntry); closeQuickPanel(); }}
                                                 >
                                                     <SpriteIcon id={QUICK_ROUTE_ICON_ID[plan.route ?? 'oral'] ?? 'pill'} />
-                                                    <span>{lang === 'ko' ? '기록' : 'Log'}</span>
+                                                    <span>{t('quick.log')}</span>
                                                 </button>
                                             )}
                                         </div>

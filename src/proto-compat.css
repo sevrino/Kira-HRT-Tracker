@@ -1259,7 +1259,7 @@ body:not(.desktop) .phone .fab {
 body:not(.desktop) .phone:not(.home-shell) .fab {
     bottom: calc(34px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
 }
-body:not(.desktop) .phone:not(.home-shell):has(.history-page) .fab:not(.bar-open) {
+body:not(.desktop) .phone:not(.home-shell):has(.history-page) .fab {
     display: none;
 }
 body:not(.desktop) .phone:has(.history-page) > .scroll {
@@ -1267,7 +1267,7 @@ body:not(.desktop) .phone:has(.history-page) > .scroll {
 }
 body:not(.desktop) .history-page {
     padding-top: 0;
-    padding-bottom: calc(152px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    padding-bottom: calc(var(--history-dock-h, 130px) + 22px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
 }
 body:not(.desktop) .history-floating-dock-card .history-dock-range {
     display: grid !important;
@@ -1294,6 +1294,24 @@ body:not(.desktop) .history-floating-dock-card .history-dock-range-custom > butt
     justify-content: center;
     text-align: center;
 }
+body:not(.desktop) .history-dock-type { flex-wrap: wrap; }
+.history-dock-select {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+.history-dock-select > .btn {
+    min-width: 0;
+    height: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 12px;
+}
+.history-dock-select > .btn.danger {
+    background: var(--errc);
+    color: var(--err);
+}
+.history-dock-select > .btn:disabled { opacity: .4; }
 body:not(.desktop) .history-page .li {
     gap: 10px !important;
     padding: 10px 12px !important;
@@ -1304,6 +1322,8 @@ body:not(.desktop) .history-page .li .ic {
     flex: none;
 }
 body:not(.desktop) .history-page .li .t b {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     font-size: 14px !important;
     line-height: 1.25 !important;
     word-break: keep-all;
@@ -1412,6 +1432,7 @@ body:not(.desktop) .lab-floating-dock-card.is-expanded {
 .lab-floating-dock-bar {
     overflow: hidden;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 5px;
@@ -5104,7 +5125,7 @@ body.desktop .rail-logo { display: none; }
 /* A foldable cover screen is short: the dock's filter row repeats the filter card
    above the list, so drop it and give the height back to the records. */
 @media (max-height: 480px) {
-    body:not(.desktop) .history-floating-dock-card > .cg { display: none; }
+    body:not(.desktop) .history-floating-dock-card:not(.filter-active) > .history-dock-type { display: none; }
 }
 
 /* One action bar for every sheet: dismiss on the left, the commit on the right,
@@ -5138,10 +5159,6 @@ body .dose-panel .bot-bar .save-btn {
     padding: 0 20px;
     white-space: nowrap;
 }
-/* The desktop side column already carries the type filter, so the dock under it
-   does not repeat it. */
-body.desktop .history-floating-dock-card > .cg { display: none !important; }
-
 /* Compact chips keep their size but take a 48px touch target. */
 .chip.tap,
 .home-target-toggle,

@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import { autoTable } from 'jspdf-autotable';
+import { toYmd } from '../utils/hrtStart';
 import { DoseEvent, LabResult, Ester, isTestosteroneEster, isTestosteroneLab, isEstradiolLab, isMonitoringOnlyLab, monitoringValues, MONITORING_UNIT } from '../../logic';
 
 /**
@@ -190,5 +191,5 @@ export const exportToPDF = (data: ExportData) => {
     const generatedAt = new Date();
     const doc = buildPDFDocument(data, generatedAt);
 
-    doc.save(`hrt-report-${generatedAt.toISOString().split('T')[0]}.pdf`);
+    doc.save(`hrt-report-${toYmd(generatedAt)}.pdf`);
 };

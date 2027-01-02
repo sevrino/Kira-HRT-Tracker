@@ -247,14 +247,14 @@ const CoreAccountSettings: React.FC<CoreAccountSettingsProps> = ({ session, onBa
         case 'unavailable':
           return t('core.err.unavailable');
         case 'not_configured':
-          return '此服务器未配置该第三方登录。';
+          return t('core.err.provider_unavailable');
         case 'network':
           return t('core.err.network');
         default:
           return err.message;
       }
     }
-    return '操作失败，请重试。';
+    return t('core.err.generic');
   }
 
   async function run(action: () => Promise<void>, successNotice?: string) {

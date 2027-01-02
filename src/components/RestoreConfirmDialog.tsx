@@ -8,6 +8,7 @@ import { useEscape } from '../hooks/useEscape';
 import { usePresence } from '../hooks/usePresence';
 import { AdaptiveSheet, useMediaQuery } from '../ui/proto';
 import { saveTextFile } from '../utils/native/saveFile';
+import { toYmd } from '../utils/hrtStart';
 import type { RestorePreview } from '../hooks/useCoreSync';
 
 /**
@@ -77,7 +78,8 @@ const RestoreConfirmDialog: React.FC<RestoreConfirmDialogProps> = ({ open, onClo
 
     const downloadBackup = () => {
         if (!preview) return;
-        const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '').replace(/(\d{8})(\d{4})/, '$1-$2');
+        const now = new Date();
+        const stamp = `${toYmd(now).replace(/-/g, '')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
         saveTextFile(`hrt-cloud-backup-${stamp}.json`, 'application/json', preview.backup);
         setBackupSaved(true);
     };

@@ -395,13 +395,18 @@ const DoseForm: React.FC<DoseFormProps> = ({
         const clean = raw.replace(',', '.');
         setDoseText(clean);
         const parsed = parseFloat(clean);
-        if (Number.isFinite(parsed)) setDose(parsed);
+        // A blank field is "no dose", so saving is refused instead of reusing the last value.
+        setDose(Number.isFinite(parsed) ? parsed : 0);
     };
 
     const handleDoseBlur = () => {
         if (isNoDose) return;
         const parsed = parseFloat(doseText);
-        applyDose(Number.isFinite(parsed) ? parsed : currentStep());
+        if (!Number.isFinite(parsed)) {
+            setDoseText('');
+            return;
+        }
+        applyDose(parsed);
     };
 
     // ——— Hydrate when the record being edited changes ———
@@ -1505,6 +1510,7 @@ const DoseForm: React.FC<DoseFormProps> = ({
                                                     inputMode="decimal"
                                                     enterKeyHint="done"
                                                     value={doseText}
+                                                    placeholder="0"
                                                     aria-label={t('m3e.field.dose')}
                                                     onChange={e => handleDoseText(e.target.value)}
                                                     onBlur={handleDoseBlur}

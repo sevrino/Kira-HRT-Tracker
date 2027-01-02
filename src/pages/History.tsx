@@ -1,6 +1,6 @@
 import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
 import { addCalendarDays, doseDayKeyIn, isDoseDayNextCalendarDay, recordInstant } from '../../shared/timezone';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import { createPortal } from 'react-dom';
 import { GroupedVirtuoso } from 'react-virtuoso';
@@ -245,6 +245,10 @@ const History: React.FC<HistoryProps> = ({
     const [rangeEditor, setRangeEditor] = useState<'from' | 'to' | null>(null);
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    // A record the new filter hides must not stay selected for deletion.
+    useEffect(() => {
+        setSelectedIds(new Set());
+    }, [filter, rangeFrom, rangeTo]);
     const [backupBannerDismissed, setBackupBannerDismissed] = useState(backupBannerDismissedInSession);
     const [isDesktop, setIsDesktop] = useState(() =>
         typeof document !== 'undefined' && document.body.classList.contains('desktop'),
@@ -355,8 +359,6 @@ const History: React.FC<HistoryProps> = ({
     if (editingEvent) lastEditingEvent.current = editingEvent;
     const sheetEvent = editingEvent ?? lastEditingEvent.current;
 
-    const stats = React.useMemo(() => ({ total: totalRecords }), [totalRecords]);
-
     const bounds = React.useMemo(() => {
         const first = new Set<number>();
         const last = new Set<number>();
@@ -456,9 +458,24 @@ const History: React.FC<HistoryProps> = ({
         return () => onToolbarChange(undefined);
     }, [onToolbarChange]);
 
+    // The portrait dock changes height with the language, filters and selection
+    // actions, so the list reserves the measured height below its last row.
+    const dockRef = useRef<HTMLDivElement | null>(null);
+    useLayoutEffect(() => {
+        const dock = dockRef.current;
+        const page = rootRef.current;
+        if (isDesktop || !dock || !page) return;
+        const observer = new ResizeObserver(() => {
+            page.style.setProperty('--history-dock-h', `${dock.offsetHeight}px`);
+        });
+        observer.observe(dock);
+        return () => observer.disconnect();
+    }, [isDesktop]);
+
     const summaryCard = (
         <div
-            className={`card history-floating-dock-card${embedded ? ' is-embedded' : ''}`}
+            ref={dockRef}
+            className={`card history-floating-dock-card${embedded ? ' is-embedded' : ''}${filter !== 'all' ? ' filter-active' : ''}`}
             style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -467,7 +484,7 @@ const History: React.FC<HistoryProps> = ({
                 borderRadius: embedded ? 26 : 28,
             }}
         >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: embedded ? 6 : 10 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: embedded ? 6 : 10 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
                     <div
                         style={{
@@ -479,7 +496,7 @@ const History: React.FC<HistoryProps> = ({
                             flexShrink: 0,
                         }}
                     >
-                        {stats.total}{' '}
+                        {allEvents.length}{' '}
                         <small style={{ fontSize: embedded ? 12 : 14, fontWeight: 600, color: 'var(--var)', whiteSpace: 'nowrap' }}>
                             {t('timeline.records')}
                         </small>
@@ -506,7 +523,7 @@ const History: React.FC<HistoryProps> = ({
                         </span>
                     ) : null}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: embedded ? 5 : 6, flex: 'none' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: embedded ? 5 : 6, flex: 'none', marginLeft: 'auto' }}>
                     {totalRecords > 0 ? (
                         <button
                             type="button"
@@ -634,7 +651,7 @@ const History: React.FC<HistoryProps> = ({
                                                     className={rangePreset === id ? 'on' : ''}
                                                     onClick={() => applyRangePreset(id)}
                                                 >
-                                                    {id === 'all' ? t('chart.range_all') : id === '7d' ? '7일' : id === '30d' ? '30일' : '기간'}
+                                                    {id === 'all' ? t('chart.range_all') : t(`timeline.filter_short.${id}`)}
                                                 </button>
                                             ))}
                                         </div>
@@ -660,8 +677,20 @@ const History: React.FC<HistoryProps> = ({
                     </div>
                 </div>
             ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div className="cg" style={{ marginTop: 0 }}>
+                <>
+                    {selectMode && !isDesktop ? (
+                        <div className="history-dock-select" role="toolbar" aria-label={t('timeline.select')}>
+                            <button type="button" className="btn t" onClick={toggleSelectAll} disabled={allEvents.length === 0}>
+                                <Icon icon={ListChecks} size={16} />
+                                {t('timeline.select_all')}
+                            </button>
+                            <button type="button" className="btn t danger" onClick={handleDeleteSelected} disabled={selectedIds.size === 0}>
+                                <Icon icon={Trash2} size={16} />
+                                {t('btn.delete')}
+                            </button>
+                        </div>
+                    ) : null}
+                    <div className="cg history-dock-type" style={{ marginTop: 0 }}>
                         {(isTransmasc
                             ? [
                                 { value: 'all' as const, label: t('chart.range_all') },
@@ -678,37 +707,33 @@ const History: React.FC<HistoryProps> = ({
                             </button>
                         ))}
                     </div>
-                    {!isDesktop && (
-                        <>
-                            <div className="cg history-dock-range" style={{ marginTop: 0 }}>
-                                {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
-                                    <button
-                                        type="button"
-                                        key={id}
-                                        className={rangePreset === id ? 'on' : ''}
-                                        onClick={() => applyRangePreset(id)}
-                                    >
-                                        {presetLabel(id)}
-                                    </button>
-                                ))}
-                            </div>
-                            {rangePreset === 'custom' ? (
-                                <div className="cg history-dock-range-custom" style={{ marginTop: 0 }}>
-                                    {(['from', 'to'] as const).map(end => (
-                                        <button
-                                            type="button"
-                                            key={end}
-                                            onClick={() => setRangeEditor(end)}
-                                        >
-                                            {(end === 'from' ? rangeFrom : rangeTo)
-                                                ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
-                                        </button>
-                                    ))}
-                                </div>
-                            ) : null}
-                        </>
-                    )}
-                </div>
+                    <div className="cg history-dock-range" style={{ marginTop: 0 }}>
+                        {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
+                            <button
+                                type="button"
+                                key={id}
+                                className={rangePreset === id ? 'on' : ''}
+                                onClick={() => applyRangePreset(id)}
+                            >
+                                {presetLabel(id)}
+                            </button>
+                        ))}
+                    </div>
+                    {rangePreset === 'custom' ? (
+                        <div className="cg history-dock-range-custom" style={{ marginTop: 0 }}>
+                            {(['from', 'to'] as const).map(end => (
+                                <button
+                                    type="button"
+                                    key={end}
+                                    onClick={() => setRangeEditor(end)}
+                                >
+                                    {(end === 'from' ? rangeFrom : rangeTo)
+                                        ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
+                                </button>
+                            ))}
+                        </div>
+                    ) : null}
+                </>
             )}
         </div>
     );
@@ -749,6 +774,20 @@ const History: React.FC<HistoryProps> = ({
                 )}
             </FullScreenSheet>
 
+            <TimePage
+                open={rangeEditor !== null}
+                mode="date"
+                title={t('timeline.filter_title')}
+                showRestoreNow={false}
+                initialDate={fromYmd((rangeEditor === 'to' ? rangeTo : rangeFrom) ?? '')}
+                onClose={() => setRangeEditor(null)}
+                onConfirm={picked => {
+                    const day = toYmd(picked);
+                    if (rangeEditor === 'to') setRangeTo(day); else setRangeFrom(day);
+                    setRangeEditor(null);
+                }}
+            />
+
             {isDesktop ? <h1 className="history-page-title">{t('nav.history')}</h1> : null}
 
             <div className="d-grid records-grid">
@@ -756,14 +795,14 @@ const History: React.FC<HistoryProps> = ({
                     {isDesktop && (
                         <div className="card history-template-card">
                             <div className="history-template-head">
-                                <span>{t('timeline.templates_title') !== 'timeline.templates_title' ? t('timeline.templates_title') : '템플릿'}</span>
+                                <span>{t('timeline.templates_title')}</span>
                                 {doseTemplates.length > 0 && (
                                     <span className="history-template-count">{doseTemplates.length}</span>
                                 )}
                             </div>
                             {doseTemplates.length === 0 ? (
                                 <div className="history-template-empty">
-                                    <span>저장된 템플릿이 없어요</span>
+                                    <span>{t('timeline.templates_empty')}</span>
                                 </div>
                             ) : (
                                 <div className="history-template-list">
