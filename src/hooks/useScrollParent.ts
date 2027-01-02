@@ -10,20 +10,34 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
  * ref down, a page walks up from its own root — there is exactly one scrolling
  * ancestor, and this finds whatever it is.
  *
- * Resolved in a layout effect (the element exists by then) and re-resolved if
- * `rootRef`'s node changes, since the scroll div is keyed on the view and is a fresh
- * node per tab.
+ * Resolved in a layout effect (the element exists by then), and again whenever the
+ * layout can change under a mounted page: the shell's scroll div is `overflow: hidden`
+ * in the desktop layout and `auto` in the mobile one, so a page opened in landscape
+ * finds no scroller until the phone is turned back to portrait.
  */
 export function useScrollParent(rootRef: RefObject<HTMLElement | null>): HTMLElement | null {
     const [scrollParent, setScrollParent] = useState<HTMLElement | null>(null);
     useLayoutEffect(() => {
-        let el: HTMLElement | null = rootRef.current?.parentElement ?? null;
-        while (el) {
-            const overflowY = getComputedStyle(el).overflowY;
-            if (overflowY === 'auto' || overflowY === 'scroll') { setScrollParent(el); return; }
-            el = el.parentElement;
-        }
-        setScrollParent(null);
+        const resolve = () => {
+            let el: HTMLElement | null = rootRef.current?.parentElement ?? null;
+            while (el) {
+                const overflowY = getComputedStyle(el).overflowY;
+                if (overflowY === 'auto' || overflowY === 'scroll') break;
+                el = el.parentElement;
+            }
+            setScrollParent(el);
+        };
+        resolve();
+        // Layout modes are classes on <body> and <html>; media queries follow resize.
+        const observer = new MutationObserver(resolve);
+        const classOnly = { attributes: true, attributeFilter: ['class'] };
+        observer.observe(document.body, classOnly);
+        observer.observe(document.documentElement, classOnly);
+        window.addEventListener('resize', resolve);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', resolve);
+        };
     }, [rootRef]);
     return scrollParent;
 }
