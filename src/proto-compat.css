@@ -3244,8 +3244,17 @@ body.desktop .nav button.on .p {
         padding: 0 9px;
         font-size: 11px;
     }
+    /* The card is as tall as the readings beside it; the plot takes what is left. */
+    body.desktop .phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+    }
     body.desktop .phone.home-shell .result-chart-plot {
-        height: clamp(188px, calc(100dvh - 118px), 270px) !important;
+        flex: 1;
+        height: auto !important;
+        min-height: 152px;
     }
     body.desktop .nav {
         padding: 4px;
@@ -3302,6 +3311,8 @@ body.desktop .history-page .records-grid {
 }
 body.desktop .history-page .records-grid > .d-col:first-child {
     position: fixed;
+    align-self: stretch;
+    padding-bottom: 0;
     top: 20px;
     right: 26px;
     bottom: 16px;
@@ -3477,6 +3488,8 @@ body.desktop .lab-page .lab-side-clear-btn {
 }
 body.desktop .lab-page #examMain {
     position: fixed;
+    align-self: stretch;
+    padding-bottom: 0;
     top: 20px;
     right: 26px;
     bottom: 16px;
@@ -4635,11 +4648,16 @@ body.desktop #p4 > .d-grid {
     gap: 6px;
 }
 .pk-embedded-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding-top: 4px;
+    padding: 8px 0 4px;
+    background: var(--sheet-bg, var(--sc));
 }
 .pk-embedded-actions-right {
     display: flex;
@@ -4649,7 +4667,10 @@ body.desktop #p4 > .d-grid {
 .pk-embedded-actions .pk-action-btn {
     height: 32px !important;
     min-height: 32px !important;
-    padding: 0 14px !important;
+    padding: 0 12px !important;
+    min-width: 0 !important;
+    white-space: nowrap;
+    flex: none !important;
     border-radius: 999px !important;
     font-size: 13px !important;
     margin: 0 !important;

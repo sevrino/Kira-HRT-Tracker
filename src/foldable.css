@@ -28,8 +28,12 @@
     padding-top: var(--fold-top);
 }
 .fold-tabletop .phone.home-shell .home-hrow { display: none; }
+/* The lower cards reach past the page box, which desktop clips. */
+.fold-tabletop body.desktop .phone.home-shell .pg { overflow: visible; }
 .fold-tabletop body .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
-    position: relative;
+    position: relative !important;
+    overflow: visible;
+    padding-bottom: 0;
     display: flex;
     flex-direction: column;
     flex: none;
