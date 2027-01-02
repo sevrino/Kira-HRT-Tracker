@@ -1,6 +1,7 @@
 import type { CSSProperties, MouseEvent, ReactNode, RefObject } from 'react';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon } from './SvgDefs';
+import { useTranslation } from '../contexts/LanguageContext';
 import { FloatingToolbar, FloatingToolbarAction } from './proto/FloatingToolbar';
 import { rememberTransformSource } from './ContainerTransform';
 import { hasViewBack, onBackGesture, overlayFollowsGesture, useBackHandler } from '../utils/native/nativeBack';
@@ -220,6 +221,7 @@ export function PrototypeShell({
     fab?: ShellFab | null;
     children: ReactNode;
 }) {
+    const { t } = useTranslation();
     const [menuOpen, setMenuOpen] = useState(false);
     const [navDrawerOpen, setNavDrawerOpen] = useState(false);
     const navRef = useRef<HTMLDivElement | null>(null);
@@ -605,7 +607,7 @@ export function PrototypeShell({
                         className="nav-drawer-zone"
                         tabIndex={navDrawerOpen ? -1 : 0}
                         aria-expanded={navDrawerOpen}
-                        aria-label="메뉴"
+                        aria-label={t('nav.menu')}
                         onClick={() => {
                             if (navSuppressHandleClickRef.current) {
                                 navSuppressHandleClickRef.current = false;

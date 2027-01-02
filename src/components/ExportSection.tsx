@@ -6,6 +6,7 @@ import { DoseEvent, LabResult } from '../../logic';
 import { Lock, Copy, Check, RotateCcw } from '../icons';
 import { exportToCSV, exportToPDF } from '../services/export';
 import { saveTextFile } from '../utils/native/saveFile';
+import { toYmd } from '../utils/hrtStart';
 import { SegmentedList } from '../ui/proto';
 import { Icon as SpriteIcon } from '../ui/SvgDefs';
 
@@ -59,7 +60,7 @@ const ExportSection: React.FC<ExportSectionProps> = ({ events, labResults, weigh
     const handleCsvExport = () => {
         const csv = exportToCSV({ events, labResults, weight, lang, t });
         saveTextFile(
-            `hrt-data-${new Date().toISOString().split('T')[0]}.csv`,
+            `hrt-data-${toYmd(new Date())}.csv`,
             'text/csv;charset=utf-8;',
             csv,
         );

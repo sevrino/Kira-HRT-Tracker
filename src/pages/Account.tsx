@@ -449,7 +449,8 @@ const Account: React.FC<AccountProps> = ({
                 if (!cancelled) setMethods(null);
             });
         return () => { cancelled = true; };
-    }, [token, userId]);
+        // The counts come from the server, so a finished sync is when they change.
+    }, [token, userId, syncStatus === 'syncing']);
 
     // Re-seed the avatar from cache when the account changes under the page, then
     // refresh it in the background — the same copy the security page keeps, so a
@@ -520,7 +521,7 @@ const Account: React.FC<AccountProps> = ({
                             <button
                                 type="button"
                                 className="prof-avatar-btn"
-                                aria-label="프로필 이미지 변경"
+                                aria-label={t('avatar.change')}
                                 onClick={() => setIsAvatarSheetOpen(true)}
                                 style={{ color: avatarColor }}
                             >
@@ -543,7 +544,7 @@ const Account: React.FC<AccountProps> = ({
                                 <b style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                                     {username || t('core.acct.signed_in_as')}
                                 </b>
-                                <span>{summary?.createdAt ? t('core.acct.created').replace('{date}', summary.createdAt.slice(0, 10)) : '\u00A0'}</span>
+                                <span>{summary?.createdAt ? t('core.acct.created').replace('{date}', toYmd(new Date(summary.createdAt))) : '\u00A0'}</span>
                             </div>
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 5, flex: 'none' }}>
                                 <button
@@ -723,7 +724,7 @@ const Account: React.FC<AccountProps> = ({
             <AdaptiveSheet
                 open={isAvatarSheetOpen}
                 onClose={() => setIsAvatarSheetOpen(false)}
-                title="프로필 이미지"
+                title={t('avatar.title')}
             >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 4 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '6px 2px 2px' }}>
@@ -759,7 +760,7 @@ const Account: React.FC<AccountProps> = ({
                                     onClick={() => avatarInputRef.current?.click()}
                                 >
                                     <Icon icon={Upload} size={15} />
-                                    <span>사진 업로드</span>
+                                    <span>{t('avatar.upload')}</span>
                                 </button>
                                 <button
                                     type="button"
@@ -768,15 +769,15 @@ const Account: React.FC<AccountProps> = ({
                                     onClick={() => updateCustomAvatar(DEFAULT_CUSTOM_AVATAR)}
                                 >
                                     <Icon icon={RotateCcw} size={14} />
-                                    <span>기본으로</span>
+                                    <span>{t('avatar.reset')}</span>
                                 </button>
                             </div>
-                            <span style={{ fontSize: 12, color: 'var(--var)', paddingLeft: 2 }}>이 기기에만 저장돼요</span>
+                            <span style={{ fontSize: 12, color: 'var(--var)', paddingLeft: 2 }}>{t('avatar.local_only')}</span>
                         </div>
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--var)', paddingLeft: 2 }}>배경색</span>
+                        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--var)', paddingLeft: 2 }}>{t('avatar.background')}</span>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', padding: '4px 5px' }}>
                             {AVATAR_SWATCHES.map((swatch) => {
                                 const active = avatarColor === swatch;
@@ -814,9 +815,9 @@ const Account: React.FC<AccountProps> = ({
                         }}
                     >
                         <label htmlFor="account-avatar-label" style={{ fontSize: 14, fontWeight: 600, color: 'var(--on)' }}>
-                            이니셜 / 이모지
+                            {t('avatar.label')}
                             <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: 'var(--var)', marginTop: 1 }}>
-                                최대 2자
+                                {t('avatar.label_hint')}
                             </span>
                         </label>
                         <input

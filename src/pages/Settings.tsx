@@ -842,7 +842,7 @@ const Settings: React.FC<SettingsProps> = ({
                 title={t('settings.pk_params')}
                 subtitle={pkParams
                     ? t('pk.customized')
-                    : (lang === 'ko' ? '기본 모델 값 사용 중' : 'Using default model values')}
+                    : t('pk.defaults')}
                 trailing={
                     <>
                         {pkParams && (
@@ -884,18 +884,16 @@ const Settings: React.FC<SettingsProps> = ({
                 <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                         <strong style={{ fontSize: 14, fontWeight: 700, color: 'var(--on)' }}>
-                            {lang === 'ko' ? 'CPA 그래프 표시' : 'Show CPA graph'}
+                            {t('settings.cpa_chart')}
                         </strong>
                         <span className="sub" style={{ margin: 0, lineHeight: 1.35 }}>
-                            {lang === 'ko'
-                                ? '홈 차트에 CPA 추정 곡선을 함께 표시합니다.'
-                                : 'Overlay the modeled CPA curve on the overview chart.'}
+                            {t('settings.cpa_chart_desc')}
                         </span>
                     </div>
                     <Switch
                         checked={showCpaChart}
                         onChange={setShowCpaChart}
-                        label={lang === 'ko' ? 'CPA 그래프 표시' : 'Show CPA graph'}
+                        label={t('settings.cpa_chart')}
                     />
                 </div>
             )}
@@ -903,18 +901,16 @@ const Settings: React.FC<SettingsProps> = ({
                 <div className="card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                         <strong style={{ fontSize: 14, fontWeight: 700, color: 'var(--on)' }}>
-                            {lang === 'ko' ? '그래프 수치 실시간 연동' : 'Sync card to CPA graph'}
+                            {t('settings.cpa_sync')}
                         </strong>
                         <span className="sub" style={{ margin: 0, lineHeight: 1.35 }}>
-                            {lang === 'ko'
-                                ? '홈 CPA 카드에 그래프의 실시간 추정 수치(ng/mL)를 표시합니다.'
-                                : 'Show the live modeled CPA reading (ng/mL) on the overview card.'}
+                            {t('settings.cpa_sync_desc')}
                         </span>
                     </div>
                     <Switch
                         checked={syncCpaCardToChart}
                         onChange={setSyncCpaCardToChart}
-                        label={lang === 'ko' ? '그래프 수치 실시간 연동' : 'Sync card to CPA graph'}
+                        label={t('settings.cpa_sync')}
                     />
                 </div>
             )}
