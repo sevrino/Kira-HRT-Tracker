@@ -109,31 +109,156 @@
     body.desktop .phone.phone.home-shell .scroll { overflow-y: auto; }
 }
 
-/* The near-square inner screen of a book-style foldable. Some browsers never
-   report the fold, so the overview always keeps its cards off the centre line:
-   readings on the left page, the chart on the right. */
-@media (min-width: 560px) and (max-width: 767px) and (min-height: 561px) and (min-aspect-ratio: 7/10) {
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+/* The near-square inner screen of a book-style foldable or mini tablet.
+   Keep cards off the centre line only when a physical book fold is reported.
+   Otherwise stack full-width (KPI row → full-width chart → heatmap) so the
+   chart isn't squeezed into a narrow tower and no empty space sits below the
+   dose grid. */
+@media (min-width: 560px) and (max-width: 1023px) and (min-height: 561px) and (min-aspect-ratio: 7/10) {
+    html.fold-book:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
         display: grid;
         grid-template-columns: calc(var(--hinge, 50vw) - 28px) minmax(0, 1fr);
         grid-template-rows: auto auto auto 1fr;
         gap: 0 16px;
         align-items: start;
     }
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > * {
+    html.fold-book:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > * {
         grid-column: 1;
         margin-bottom: 12px;
     }
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
+    html.fold-book:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
         grid-column: 2;
         grid-row: 1 / -1;
         height: calc(100dvh - 148px - max(env(safe-area-inset-top, 0px), var(--app-safe-top, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
         margin-bottom: 0;
     }
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div { flex: 1; }
-    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .result-chart-plot {
+    html.fold-book:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div { flex: 1; }
+    html.fold-book:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .result-chart-plot {
         flex: 1;
         height: auto;
+    }
+
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        grid-template-rows: auto minmax(260px, 1fr);
+        gap: 12px;
+        align-items: stretch;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col:not(.home-recent-doses) {
+        display: contents;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .home-summary-tiles {
+        grid-column: 1;
+        grid-row: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        width: 100%;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-summary-tiles .tile {
+        min-height: 0 !important;
+        padding: 12px 14px;
+        border-radius: 24px;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card.home-dose-activity {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 28px;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dose-activity-day {
+        max-height: none;
+        aspect-ratio: 1;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) {
+        grid-column: 1;
+        grid-row: 2;
+        display: flex;
+        flex-direction: column;
+        min-height: 260px;
+        width: 100%;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid:not(:has(> .home-recent-doses)) > .d-col > .card:not(.home-dose-activity) {
+        grid-column: 1 / -1;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col > .card:not(.home-dose-activity) > div {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .result-chart-plot {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 200px;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-dashboard-grid > .d-col.home-recent-doses {
+        display: flex;
+        flex-direction: column;
+        grid-column: 2;
+        grid-row: 2;
+        min-height: 0;
+        overflow: hidden;
+        padding: 14px;
+        border-radius: 28px;
+        background: color-mix(in srgb, var(--sc) 68%, var(--bg));
+        box-shadow: 0 5px 18px color-mix(in srgb, var(--pri) 8%, transparent);
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses > .lab {
+        margin: 0 0 8px 2px;
+        font-size: 13px;
+        font-weight: 700;
+        flex: 0 0 auto;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses > .list.bigic {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses > .list.bigic::-webkit-scrollbar {
+        display: none;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li {
+        padding: 8px 10px;
+        border-radius: 18px;
+        gap: 10px;
+        background: color-mix(in srgb, var(--bg) 55%, var(--sc));
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .ic {
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .t b {
+        font-size: 13px;
+        word-break: keep-all;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .t .s {
+        font-size: 11px;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .r {
+        text-align: right;
+        flex: 0 0 auto;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .r b {
+        font-size: 12.5px;
+        white-space: nowrap;
+    }
+    html:not(.fold-book):not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-recent-doses .li .r .s {
+        font-size: 11px;
+        white-space: nowrap;
     }
 }
 
