@@ -21,7 +21,7 @@ import { useBackHandler } from '../utils/native/nativeBack';
 import { DoseTemplate } from '../components/DoseFormModal';
 import { DoseDayGroup } from '../hooks/useAppData';
 import { useScrollParent } from '../hooks/useScrollParent';
-import { FloatingToolbar, FloatingToolbarAction, useMediaQuery } from '../ui/proto';
+import { FloatingToolbar, FloatingToolbarAction } from '../ui/proto';
 import type { ShellFab } from '../ui/PrototypeShell';
 import { rememberTransformSource } from '../ui/ContainerTransform';
 import { isNativeApp } from '../utils/native/platform';
@@ -223,9 +223,7 @@ const History: React.FC<HistoryProps> = ({
     const zone = useDeviceTimeZone();
     const rootRef = React.useRef<HTMLDivElement>(null);
     const scrollParent = useScrollParent(rootRef);
-    const isDesktop = useMediaQuery('(min-width: 760px)');
     const [rightScrollEl, setRightScrollEl] = useState<HTMLDivElement | null>(null);
-    const listScrollParent = isDesktop ? (rightScrollEl ?? scrollParent) : scrollParent;
     const [editingId, setEditingId] = useState<string | null>(null);
     const [filter, setFilter] = useState<RecordFilter>('all');
     // The filter values are mode-specific: an `aa` selection has no button (and
@@ -256,6 +254,7 @@ const History: React.FC<HistoryProps> = ({
         mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         return () => mo.disconnect();
     }, []);
+    const listScrollParent = isDesktop ? (rightScrollEl ?? scrollParent) : scrollParent;
 
     const allRecords = React.useMemo(() => groupedEvents.flatMap(g => g.events), [groupedEvents]);
     const totalRecords = allRecords.length;
