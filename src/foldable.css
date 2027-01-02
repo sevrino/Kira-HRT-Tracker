@@ -309,6 +309,11 @@
     html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid > .history-side-panel {
         display: none;
     }
+    /* A shrunken list overflows the pane, and the pane's bottom padding no longer
+       clears the dock: the last records stay hidden behind it. */
+    html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid > .d-col:not(.history-side-panel) > * {
+        flex-shrink: 0;
+    }
     html:not(.fold-tabletop) body:not(.desktop) .phone.phone.home-shell .home-integrated-history .records-grid > .d-col:not(.history-side-panel) {
         flex: 1 1 auto;
         min-height: 0;

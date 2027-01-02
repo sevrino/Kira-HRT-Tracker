@@ -1294,6 +1294,12 @@ body:not(.desktop) .history-floating-dock-card .history-dock-range-custom > butt
     justify-content: center;
     text-align: center;
 }
+@media (max-width: 359px) {
+    /* Four period labels do not fit on one line in the longer languages. */
+    body:not(.desktop) .history-floating-dock-card .history-dock-range {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
 body:not(.desktop) .history-dock-type { flex-wrap: wrap; }
 .history-dock-select {
     display: grid;
@@ -1315,6 +1321,11 @@ body:not(.desktop) .history-dock-type { flex-wrap: wrap; }
 body:not(.desktop) .history-page .li {
     gap: 10px !important;
     padding: 10px 12px !important;
+}
+.history-page .li .t b { flex-wrap: wrap; }
+.history-page .li .t .chip {
+    flex: none;
+    white-space: nowrap;
 }
 body:not(.desktop) .history-page .li .ic {
     width: 38px !important;

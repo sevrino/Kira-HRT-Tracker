@@ -21,8 +21,6 @@ import { useBackHandler } from '../utils/native/nativeBack';
 import { DoseTemplate } from '../components/DoseFormModal';
 import { DoseDayGroup } from '../hooks/useAppData';
 import { useScrollParent } from '../hooks/useScrollParent';
-import { FloatingToolbar, FloatingToolbarAction } from '../ui/proto';
-import type { ShellFab } from '../ui/PrototypeShell';
 import { rememberTransformSource } from '../ui/ContainerTransform';
 import { isNativeApp } from '../utils/native/platform';
 import { templateToEvent } from '../utils/templateToEvent';
@@ -197,7 +195,6 @@ interface HistoryProps {
     gelAdvanced?: boolean;
     isSignedIn?: boolean;
     embedded?: boolean;
-    onToolbarChange?: (toolbar: ShellFab['toolbar']) => void;
 }
 
 // Remember dismissal for the current app session without adding localStorage keys.
@@ -218,7 +215,6 @@ const History: React.FC<HistoryProps> = ({
     gelAdvanced = false,
     isSignedIn = false,
     embedded = false,
-    onToolbarChange,
 }) => {
     const { isTransmasc } = useHRTMode();
     const { showDialog } = useDialog();
@@ -428,35 +424,6 @@ const History: React.FC<HistoryProps> = ({
             exitSelectMode();
         });
     };
-
-    const toolbarActionsRef = React.useRef({ toggleSelectAll, handleDeleteSelected });
-    toolbarActionsRef.current = { toggleSelectAll, handleDeleteSelected };
-
-    useEffect(() => {
-        if (!onToolbarChange) return;
-        onToolbarChange({
-            open: selectMode,
-            label: t('timeline.select'),
-            actions: [
-                {
-                    icon: <Icon icon={ListChecks} size={17} />,
-                    label: t('timeline.select_all'),
-                    onClick: () => toolbarActionsRef.current.toggleSelectAll(),
-                },
-                {
-                    icon: <Icon icon={Trash2} size={17} />,
-                    label: t('btn.delete'),
-                    onClick: () => toolbarActionsRef.current.handleDeleteSelected(),
-                    disabled: selectedIds.size === 0,
-                },
-            ],
-        });
-    }, [onToolbarChange, selectMode, selectedIds.size, t]);
-
-    useEffect(() => {
-        if (!onToolbarChange) return;
-        return () => onToolbarChange(undefined);
-    }, [onToolbarChange]);
 
     // The portrait dock changes height with the language, filters and selection
     // actions, so the list reserves the measured height below its last row.
@@ -678,7 +645,7 @@ const History: React.FC<HistoryProps> = ({
                 </div>
             ) : (
                 <>
-                    {selectMode && !isDesktop ? (
+                    {selectMode ? (
                         <div className="history-dock-select" role="toolbar" aria-label={t('timeline.select')}>
                             <button type="button" className="btn t" onClick={toggleSelectAll} disabled={allEvents.length === 0}>
                                 <Icon icon={ListChecks} size={16} />
@@ -930,13 +897,6 @@ const History: React.FC<HistoryProps> = ({
                     )}
                 </div>
             </div>
-
-            {!onToolbarChange && !embedded ? (
-                <FloatingToolbar open={selectMode} label={t('timeline.select')}>
-                    <FloatingToolbarAction icon={<Icon icon={ListChecks} size={17} />} label={t('timeline.select_all')} onClick={toggleSelectAll} />
-                    <FloatingToolbarAction icon={<Icon icon={Trash2} size={17} />} label={t('btn.delete')} onClick={handleDeleteSelected} disabled={selectedIds.size === 0} />
-                </FloatingToolbar>
-            ) : null}
         </div>
     );
 };
