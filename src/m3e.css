@@ -132,6 +132,11 @@ body.desktop .scroll:has(.pg > .d-split){
   overflow:hidden;
   padding-bottom:0;
 }
+/* Only here: elsewhere the page must grow, or the scroller drops its end padding. */
+body.desktop .scroll:has(.pg > .d-grid) .view-pane,
+body.desktop .scroll:has(.pg > .d-split) .view-pane{
+  min-height:0;
+}
 body.desktop .pg:has(> .d-grid),
 body.desktop .pg:has(> .d-split){
   height:100%;
@@ -159,7 +164,6 @@ body.desktop .pg > .d-split{
 body.desktop .pg > .d-grid > .d-col,
 body.desktop .pg > .d-split > :first-child,
 body.desktop .pg > .d-split > .detail-pane{
-  position:static!important;
   height:100%;
   max-height:none!important;
   min-height:0;
@@ -168,6 +172,12 @@ body.desktop .pg > .d-split > .detail-pane{
   overscroll-behavior-y:contain;
   scrollbar-width:none;
   padding-bottom:calc(24px + var(--safe-b,0px));
+}
+/* History and Lab pin their side panel to the window in proto-compat.css. */
+body.desktop .pg > .d-grid:not(.records-grid):not(.exam-grid) > .d-col,
+body.desktop .pg > .d-split > :first-child,
+body.desktop .pg > .d-split > .detail-pane{
+  position:static!important;
 }
 body.desktop .pg > .d-grid > .d-col::-webkit-scrollbar,
 body.desktop .pg > .d-split > :first-child::-webkit-scrollbar,
@@ -1095,7 +1105,6 @@ body.desktop .m3e-ct-inner{height:100%}
   body.desktop .hero{min-height:92px!important;padding:10px 14px;border-radius:22px}
   body.desktop .hero .n{font-size:32px}
   body.desktop .hero .n small{font-size:13px}
-  body.desktop .hrt-chart-plot{height:152px!important}
   body.desktop .li{min-height:50px;padding:8px 12px;gap:10px;align-items:center}
   body.desktop .list.bigic .li{min-height:52px}
   body.desktop .li .lead{width:36px;height:36px;display:grid;place-items:center;flex:none}
