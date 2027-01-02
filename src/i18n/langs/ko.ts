@@ -1602,6 +1602,9 @@ const PACK: LangPack = {
     "avatar.background": "배경색",
     "avatar.label": "이니셜 / 이모지",
     "avatar.label_hint": "최대 2자",
+    "timeline.filter_short.7d": "7일",
+    "timeline.filter_short.30d": "30일",
+    "timeline.filter_short.custom": "기간",
 };
 
 export default PACK;

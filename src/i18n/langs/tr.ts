@@ -1602,6 +1602,9 @@ const PACK: LangPack = {
     "avatar.background": "Arka plan rengi",
     "avatar.label": "Baş harfler / emoji",
     "avatar.label_hint": "En fazla 2 karakter",
+    "timeline.filter_short.7d": "7 gün",
+    "timeline.filter_short.30d": "30 gün",
+    "timeline.filter_short.custom": "Özel",
 };
 
 export default PACK;

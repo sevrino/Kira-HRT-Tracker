@@ -1603,6 +1603,9 @@ const PACK: LangPack = {
     "avatar.background": "Background color",
     "avatar.label": "Initials / emoji",
     "avatar.label_hint": "Up to 2 characters",
+    "timeline.filter_short.7d": "7d",
+    "timeline.filter_short.30d": "30d",
+    "timeline.filter_short.custom": "Custom",
 };
 
 export default PACK;

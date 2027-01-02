@@ -1603,6 +1603,9 @@ const PACK: LangPack = {
     "avatar.background": "背景颜色",
     "avatar.label": "首字母 / 表情",
     "avatar.label_hint": "最多 2 个字符",
+    "timeline.filter_short.7d": "7天",
+    "timeline.filter_short.30d": "30天",
+    "timeline.filter_short.custom": "自定义",
 };
 
 export default PACK;

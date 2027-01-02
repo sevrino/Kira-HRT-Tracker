@@ -1602,6 +1602,9 @@ const PACK: LangPack = {
     "avatar.background": "背景顏色",
     "avatar.label": "縮寫 / 表情符號",
     "avatar.label_hint": "最多 2 個字元",
+    "timeline.filter_short.7d": "7天",
+    "timeline.filter_short.30d": "30天",
+    "timeline.filter_short.custom": "自訂",
 };
 
 export default PACK;

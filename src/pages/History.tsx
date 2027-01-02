@@ -196,6 +196,7 @@ interface HistoryProps {
     /** Whether opt-in advanced gel modeling controls are shown in DoseForm. */
     gelAdvanced?: boolean;
     isSignedIn?: boolean;
+    embedded?: boolean;
     onToolbarChange?: (toolbar: ShellFab['toolbar']) => void;
 }
 
@@ -216,6 +217,7 @@ const History: React.FC<HistoryProps> = ({
     doseDayCutoff,
     gelAdvanced = false,
     isSignedIn = false,
+    embedded = false,
     onToolbarChange,
 }) => {
     const { isTransmasc } = useHRTMode();
@@ -258,7 +260,7 @@ const History: React.FC<HistoryProps> = ({
         mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         return () => mo.disconnect();
     }, []);
-    const listScrollParent = isDesktop ? (rightScrollEl ?? scrollParent) : scrollParent;
+    const listScrollParent = (isDesktop || embedded) ? (rightScrollEl ?? scrollParent) : scrollParent;
 
     const allRecords = React.useMemo(() => groupedEvents.flatMap(g => g.events), [groupedEvents]);
     const totalRecords = allRecords.length;
@@ -471,13 +473,43 @@ const History: React.FC<HistoryProps> = ({
     }, [isDesktop]);
 
     const summaryCard = (
-        <div ref={dockRef} className={`card history-floating-dock-card${filter !== 'all' ? ' filter-active' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '12px 14px', borderRadius: 28 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
-                    <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                        {allEvents.length} <small style={{ fontSize: 14, fontWeight: 600, color: 'var(--var)', whiteSpace: 'nowrap' }}>{t('timeline.records')}</small>
+        <div
+            ref={dockRef}
+            className={`card history-floating-dock-card${embedded ? ' is-embedded' : ''}${filter !== 'all' ? ' filter-active' : ''}`}
+            style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: embedded ? 8 : 10,
+                padding: embedded ? '12px 14px' : '12px 14px',
+                borderRadius: embedded ? 26 : 28,
+            }}
+        >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: embedded ? 6 : 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                    <div
+                        style={{
+                            fontSize: embedded ? 19 : 28,
+                            fontWeight: 800,
+                            lineHeight: 1,
+                            fontVariantNumeric: 'tabular-nums',
+                            whiteSpace: 'nowrap',
+                            flexShrink: 0,
+                        }}
+                    >
+                        {allEvents.length}{' '}
+                        <small style={{ fontSize: embedded ? 12 : 14, fontWeight: 600, color: 'var(--var)', whiteSpace: 'nowrap' }}>
+                            {t('timeline.records')}
+                        </small>
                     </div>
-                    {selectMode && (
+                    {embedded ? (
+                        <span
+                            className={`chip history-dock-count-chip${selectMode ? ' is-open' : ''}`}
+                            aria-live="polite"
+                            aria-hidden={!selectMode}
+                        >
+                            {selectedIds.size} / {allEvents.length}
+                        </span>
+                    ) : selectMode ? (
                         <span
                             className="chip"
                             aria-live="polite"
@@ -489,18 +521,43 @@ const History: React.FC<HistoryProps> = ({
                         >
                             {selectedIds.size} / {allEvents.length}
                         </span>
-                    )}
+                    ) : null}
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 'none', marginLeft: 'auto' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: embedded ? 5 : 6, flex: 'none', marginLeft: 'auto' }}>
                     {totalRecords > 0 ? (
-                        <button type="button" onClick={selectMode ? exitSelectMode : enterSelectMode} className="btn t" data-m style={{ ['--mo' as string]: '14px', minWidth: 0, height: 36, padding: '0 12px' }}>
-                            <Icon icon={ListChecks} size={16} />
+                        <button
+                            type="button"
+                            onClick={selectMode ? exitSelectMode : enterSelectMode}
+                            className={`btn t${embedded ? ' history-dock-select-btn' : ''}`}
+                            data-m
+                            style={{
+                                ['--mo' as string]: '14px',
+                                minWidth: 0,
+                                height: embedded ? 30 : 36,
+                                padding: embedded ? '0 9px' : '0 12px',
+                                fontSize: embedded ? 11.5 : undefined,
+                                gap: embedded ? 4 : undefined,
+                            }}
+                        >
+                            <Icon icon={ListChecks} size={embedded ? 14 : 16} />
                             <span key={selectMode ? 'cancel' : 'select'} className="m3e-swap">
                                 {selectMode ? t('btn.cancel') : t('timeline.select')}
                             </span>
                         </button>
                     ) : null}
-                    {!selectMode ? (
+                    {embedded ? (
+                        <button
+                            type="button"
+                            className={`history-floating-add-btn history-dock-add-wrap${selectMode ? ' is-hidden' : ''}`}
+                            onClick={() => setIsQuickAddOpen(true)}
+                            aria-label={t('timeline.add_title')}
+                            aria-hidden={selectMode}
+                            tabIndex={selectMode ? -1 : 0}
+                        >
+                            <Icon icon={Plus} size={14} />
+                            <span>{t('btn.add')}</span>
+                        </button>
+                    ) : !selectMode ? (
                         <button
                             type="button"
                             className="history-floating-add-btn"
@@ -513,67 +570,178 @@ const History: React.FC<HistoryProps> = ({
                     ) : null}
                 </div>
             </div>
-            {selectMode && !isDesktop ? (
-                <div className="history-dock-select" role="toolbar" aria-label={t('timeline.select')}>
-                    <button type="button" className="btn t" onClick={toggleSelectAll} disabled={allEvents.length === 0}>
-                        <Icon icon={ListChecks} size={16} />
-                        {t('timeline.select_all')}
-                    </button>
-                    <button type="button" className="btn t danger" onClick={handleDeleteSelected} disabled={selectedIds.size === 0}>
-                        <Icon icon={Trash2} size={16} />
-                        {t('btn.delete')}
-                    </button>
-                </div>
-            ) : null}
-            <div className="cg history-dock-type" style={{ marginTop: 0 }}>
-                {(isTransmasc
-                    ? [
-                        { value: 'all' as const, label: t('chart.range_all') },
-                        { value: 't' as const, label: t('m3e.cat.hrt_ftm') },
-                        { value: 'cycle' as const, label: t('m3e.cat.cycle') },
-                    ]
-                    : [
-                        { value: 'all' as const, label: t('chart.range_all') },
-                        { value: 'e2' as const, label: t('m3e.cat.hrt_mtf') },
-                        { value: 'aa' as const, label: t('m3e.cat.aa') },
-                    ]).map(option => (
-                    <button type="button" key={option.value} className={filter === option.value ? 'on' : ''} onClick={() => setFilter(option.value)}>
-                        {option.label}
-                    </button>
-                ))}
-            </div>
-            <div className="cg history-dock-range" style={{ marginTop: 0 }}>
-                {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
-                    <button
-                        type="button"
-                        key={id}
-                        className={rangePreset === id ? 'on' : ''}
-                        onClick={() => applyRangePreset(id)}
+            {embedded ? (
+                <div className={`history-dock-modes${selectMode ? ' is-select' : ''}`}>
+                    <div
+                        className="history-dock-collapse is-select"
+                        aria-hidden={!selectMode}
+                        inert={!selectMode}
                     >
-                        {presetLabel(id)}
-                    </button>
-                ))}
-            </div>
-            {rangePreset === 'custom' ? (
-                <div className="cg history-dock-range-custom" style={{ marginTop: 0 }}>
-                    {(['from', 'to'] as const).map(end => (
-                        <button
-                            type="button"
-                            key={end}
-                            onClick={() => setRangeEditor(end)}
-                        >
-                            {(end === 'from' ? rangeFrom : rangeTo)
-                                ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
-                        </button>
-                    ))}
+                        <div className="history-dock-collapse-inner">
+                            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: 6 }}>
+                                <button
+                                    type="button"
+                                    onClick={toggleSelectAll}
+                                    className="btn t"
+                                    data-m
+                                    tabIndex={selectMode ? 0 : -1}
+                                    style={{ ['--mo' as string]: '14px', width: '100%', height: 34, padding: '0 10px', fontSize: 12, gap: 5, justifyContent: 'center' }}
+                                >
+                                    <Icon icon={ListChecks} size={15} />
+                                    <span>{t('timeline.select_all')}</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleDeleteSelected}
+                                    disabled={selectedIds.size === 0}
+                                    className="btn"
+                                    data-m
+                                    tabIndex={selectMode ? 0 : -1}
+                                    style={{
+                                        ['--mo' as string]: '14px',
+                                        width: '100%',
+                                        height: 34,
+                                        padding: '0 10px',
+                                        fontSize: 12,
+                                        gap: 5,
+                                        justifyContent: 'center',
+                                        background: selectedIds.size > 0 ? 'var(--errc)' : undefined,
+                                        color: selectedIds.size > 0 ? 'var(--onerrc)' : undefined,
+                                        opacity: selectedIds.size === 0 ? 0.5 : 1,
+                                    }}
+                                >
+                                    <Icon icon={Trash2} size={15} />
+                                    <span>{t('btn.delete')}</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        className="history-dock-collapse is-filters"
+                        aria-hidden={selectMode}
+                        inert={selectMode}
+                    >
+                        <div className="history-dock-collapse-inner">
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                <div className="cg" style={{ marginTop: 0 }}>
+                                    {(isTransmasc
+                                        ? [
+                                            { value: 'all' as const, label: t('chart.range_all') },
+                                            { value: 't' as const, label: t('m3e.cat.hrt_ftm') },
+                                            { value: 'cycle' as const, label: t('m3e.cat.cycle') },
+                                        ]
+                                        : [
+                                            { value: 'all' as const, label: t('chart.range_all') },
+                                            { value: 'e2' as const, label: t('m3e.cat.hrt_mtf') },
+                                            { value: 'aa' as const, label: t('m3e.cat.aa') },
+                                        ]).map(option => (
+                                        <button type="button" key={option.value} tabIndex={selectMode ? -1 : 0} className={filter === option.value ? 'on' : ''} onClick={() => setFilter(option.value)}>
+                                            {option.label}
+                                        </button>
+                                    ))}
+                                </div>
+                                {!isDesktop && (
+                                    <>
+                                        <div className="cg history-dock-range" style={{ marginTop: 0 }}>
+                                            {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
+                                                <button
+                                                    type="button"
+                                                    key={id}
+                                                    tabIndex={selectMode ? -1 : 0}
+                                                    className={rangePreset === id ? 'on' : ''}
+                                                    onClick={() => applyRangePreset(id)}
+                                                >
+                                                    {id === 'all' ? t('chart.range_all') : t(`timeline.filter_short.${id}`)}
+                                                </button>
+                                            ))}
+                                        </div>
+                                        {rangePreset === 'custom' ? (
+                                            <div className="cg history-dock-range-custom" style={{ marginTop: 0 }}>
+                                                {(['from', 'to'] as const).map(end => (
+                                                    <button
+                                                        type="button"
+                                                        key={end}
+                                                        tabIndex={selectMode ? -1 : 0}
+                                                        onClick={() => setRangeEditor(end)}
+                                                    >
+                                                        {(end === 'from' ? rangeFrom : rangeTo)
+                                                            ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        ) : null}
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            ) : null}
+            ) : (
+                <>
+                    {selectMode && !isDesktop ? (
+                        <div className="history-dock-select" role="toolbar" aria-label={t('timeline.select')}>
+                            <button type="button" className="btn t" onClick={toggleSelectAll} disabled={allEvents.length === 0}>
+                                <Icon icon={ListChecks} size={16} />
+                                {t('timeline.select_all')}
+                            </button>
+                            <button type="button" className="btn t danger" onClick={handleDeleteSelected} disabled={selectedIds.size === 0}>
+                                <Icon icon={Trash2} size={16} />
+                                {t('btn.delete')}
+                            </button>
+                        </div>
+                    ) : null}
+                    <div className="cg history-dock-type" style={{ marginTop: 0 }}>
+                        {(isTransmasc
+                            ? [
+                                { value: 'all' as const, label: t('chart.range_all') },
+                                { value: 't' as const, label: t('m3e.cat.hrt_ftm') },
+                                { value: 'cycle' as const, label: t('m3e.cat.cycle') },
+                            ]
+                            : [
+                                { value: 'all' as const, label: t('chart.range_all') },
+                                { value: 'e2' as const, label: t('m3e.cat.hrt_mtf') },
+                                { value: 'aa' as const, label: t('m3e.cat.aa') },
+                            ]).map(option => (
+                            <button type="button" key={option.value} className={filter === option.value ? 'on' : ''} onClick={() => setFilter(option.value)}>
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+                    <div className="cg history-dock-range" style={{ marginTop: 0 }}>
+                        {(['all', '7d', '30d', 'custom'] as RangePreset[]).map(id => (
+                            <button
+                                type="button"
+                                key={id}
+                                className={rangePreset === id ? 'on' : ''}
+                                onClick={() => applyRangePreset(id)}
+                            >
+                                {presetLabel(id)}
+                            </button>
+                        ))}
+                    </div>
+                    {rangePreset === 'custom' ? (
+                        <div className="cg history-dock-range-custom" style={{ marginTop: 0 }}>
+                            {(['from', 'to'] as const).map(end => (
+                                <button
+                                    type="button"
+                                    key={end}
+                                    onClick={() => setRangeEditor(end)}
+                                >
+                                    {(end === 'from' ? rangeFrom : rangeTo)
+                                        ?? (end === 'from' ? t('timeline.filter_from') : t('timeline.filter_to'))}
+                                </button>
+                            ))}
+                        </div>
+                    ) : null}
+                </>
+            )}
         </div>
     );
 
     return (
-        <div className="pg on long relative history-page" id="p1" ref={rootRef}>
-            {!isDesktop && typeof document !== 'undefined' && createPortal(summaryCard, document.body)}
+        <div className={`pg on long relative history-page${embedded ? ' is-embedded' : ''}`} id={embedded ? undefined : 'p1'} ref={rootRef}>
+            {!isDesktop && !embedded && typeof document !== 'undefined' && createPortal(summaryCard, document.body)}
+            {embedded ? summaryCard : null}
             <FullScreenSheet bare open={isQuickAddOpen} onClose={() => setIsQuickAddOpen(false)} onReopen={() => setIsQuickAddOpen(true)} title={t('timeline.add_title')}>
                 <DoseForm
                     key={isQuickAddOpen ? 'open' : 'closed'}
@@ -713,7 +881,7 @@ const History: React.FC<HistoryProps> = ({
                         </div>
                     ) : (
                         <GroupedVirtuoso
-                            key={isDesktop ? 'desk' : 'mob'}
+                            key={embedded ? 'emb' : isDesktop ? 'desk' : 'mob'}
                             customScrollParent={listScrollParent ?? undefined}
                             components={VIRTUOSO_COMPONENTS}
                             groupCounts={groups.map(g => g.events.length)}
@@ -763,7 +931,7 @@ const History: React.FC<HistoryProps> = ({
                 </div>
             </div>
 
-            {!onToolbarChange ? (
+            {!onToolbarChange && !embedded ? (
                 <FloatingToolbar open={selectMode} label={t('timeline.select')}>
                     <FloatingToolbarAction icon={<Icon icon={ListChecks} size={17} />} label={t('timeline.select_all')} onClick={toggleSelectAll} />
                     <FloatingToolbarAction icon={<Icon icon={Trash2} size={17} />} label={t('btn.delete')} onClick={handleDeleteSelected} disabled={selectedIds.size === 0} />

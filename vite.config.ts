@@ -173,6 +173,10 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
+        '/android': {
+          target: 'https://hrt.kiramyao.com',
+          changeOrigin: true,
+        },
       }
     },
     plugins: [
