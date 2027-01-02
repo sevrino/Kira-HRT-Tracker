@@ -20,6 +20,7 @@ export const SELF_UPDATE_ENABLED =
 const UPDATE_MANIFEST_URL = SELF_UPDATE_ENABLED
     ? 'https://hrt.kiramyao.com/android/latest.json'
     : '';
+const WEB_UPDATE_MANIFEST_URL = '/android/latest.json';
 
 export interface NativeUpdate {
     version: string;
@@ -49,7 +50,8 @@ export async function fetchLatestApkUrl(): Promise<string> {
     // A channel without self-update has no manifest to read and no APK to point at.
     if (!SELF_UPDATE_ENABLED) return '';
     try {
-        const response = await fetch(UPDATE_MANIFEST_URL, { cache: 'no-store' });
+        const manifestUrl = isNativeApp() ? UPDATE_MANIFEST_URL : WEB_UPDATE_MANIFEST_URL;
+        const response = await fetch(manifestUrl, { cache: 'no-store' });
         if (!response.ok) throw new Error(`Update manifest HTTP ${response.status}`);
         const raw = await response.json() as { apk?: unknown };
         if (typeof raw.apk === 'string' && /^https:\/\//i.test(raw.apk)) return raw.apk;
