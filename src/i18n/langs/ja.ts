@@ -1564,18 +1564,6 @@ const PACK: LangPack = {
     "plan.adjust_invalid": "有効な未来の時刻を選択してください。",
     "plan.adjust_restore": "元の予定に戻す",
     "plan.jetlag": "タイムゾーン変更後の調整中",
-    "import.merge_note": "既存の記録を残したままマージします（同じ ID は上書きしません）。体重や一般設定は変更されません。",
-    "import.mode": "インポート方式",
-    "import.mode_merge": "マージ",
-    "import.mode_overwrite": "クラウドを上書き",
-    "import.overwrite_hint": "このファイルの記録のみを残します。ファイルに含まれないクラウド上の記録は削除され、他の端末も次回同期時に反映されます。元に戻せません。",
-    "import.overwrite_success": "クラウドを置き換えました。アカウントはこのファイルの記録のみ保持しています。",
-    "import.overwrite_conflict": "インポート中に別端末がアカウントを変更したため中断しました。再試行してください。",
-    "import.overwrite_needs_signin": "クラウドを上書きする前にサインインしてください。",
-    "import.overwrite_failed": "クラウドの上書きに失敗しました。端末のデータは変更されていません。通信を確認して再試行してください。",
-    "import.invalid_records": "ファイルに {n} 件の無効または上限超過の記録があります。取り込みを中止しました。",
-    "import.merge_partial": "インポートが完了しませんでした。一部の記録またはジェル製品が保存された可能性があります。確認後に再試行してください。",
-    "import.gel_products_conflict": "カスタムジェル製品が無効か既存 ID と競合しているため、既存記録のモデル保護のため取り込みを中止しました。",
 };
 
 export default PACK;

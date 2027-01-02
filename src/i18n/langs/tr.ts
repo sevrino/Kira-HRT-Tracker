@@ -1564,18 +1564,6 @@ const PACK: LangPack = {
     "plan.adjust_invalid": "Geçerli bir gelecek zaman seçin.",
     "plan.adjust_restore": "Orijinal planı geri yükle",
     "plan.jetlag": "Saat dilimi değişikliği sonrası dengeleme",
-    "import.merge_note": "Kayıtları birleştirir ve mevcut kimlikleri korur. Kilo ve genel ayarlar değişmez.",
-    "import.mode": "İçe aktarma yöntemi",
-    "import.mode_merge": "Birleştir",
-    "import.mode_overwrite": "Bulutu değiştir",
-    "import.overwrite_hint": "Hesapta yalnızca bu dosyadaki kayıtlar tutulur. Dosyada olmayan bulut kayıtları silinir ve diğer cihazlar sonraki eşitlemede bu durumu alır. Geri alınamaz.",
-    "import.overwrite_success": "Bulut değiştirildi. Hesap artık yalnızca bu dosyadaki kayıtları içeriyor.",
-    "import.overwrite_conflict": "İçe aktarma sırasında başka bir cihaz hesabı değiştirdi. Üzerine yazılmadı; tekrar deneyin.",
-    "import.overwrite_needs_signin": "Bulut verisini değiştirmeden önce hesabınıza giriş yapın.",
-    "import.overwrite_failed": "Bulut verisi değiştirilemedi. Yerel veriler değişmedi; bağlantınızı kontrol edip tekrar deneyin.",
-    "import.invalid_records": "Dosyada {n} geçersiz veya sınırı aşan kayıt var. Hiçbir veri içe aktarılmadı.",
-    "import.merge_partial": "İçe aktarma tamamlanamadı. Bazı kayıtlar veya jel ürünleri kaydedilmiş olabilir; tekrar denemeden önce verilerinizi kontrol edin.",
-    "import.gel_products_conflict": "Özel bir jel ürünü geçersiz veya mevcut bir ürün kimliğiyle çakışıyor. Mevcut kayıtların modelini korumak için içe aktarılmadı.",
 };
 
 export default PACK;

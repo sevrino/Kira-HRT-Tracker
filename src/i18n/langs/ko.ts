@@ -1564,18 +1564,6 @@ const PACK: LangPack = {
     "plan.adjust_invalid": "유효한 미래 시간을 선택하세요.",
     "plan.adjust_restore": "원래 일정 복원",
     "plan.jetlag": "시간대 변경 후 안정화 중",
-    "import.merge_note": "기존 기록을 유지하며 병합합니다(동일 ID는 덮어쓰지 않음). 체중과 일반 설정은 변경되지 않습니다.",
-    "import.mode": "가져오기 방식",
-    "import.mode_merge": "병합",
-    "import.mode_overwrite": "클라우드 덮어쓰기",
-    "import.overwrite_hint": "이 파일의 기록만 계정에 남깁니다. 파일에 없는 클라우드 기록은 삭제되며 다른 기기도 다음 동기화 때 반영됩니다. 되돌릴 수 없습니다.",
-    "import.overwrite_success": "클라우드를 교체했습니다. 계정은 이제 이 파일의 기록만 보유합니다.",
-    "import.overwrite_conflict": "가져오기 중 다른 기기가 계정을 변경해 중단되었습니다. 다시 시도하세요.",
-    "import.overwrite_needs_signin": "클라우드를 덮어쓰려면 먼저 로그인하세요.",
-    "import.overwrite_failed": "클라우드 덮어쓰기에 실패했습니다. 로컬 데이터는 그대로입니다. 연결을 확인하고 다시 시도하세요.",
-    "import.invalid_records": "파일에 유효하지 않거나 한도를 초과한 기록이 {n}건 있어 가져오지 않았습니다.",
-    "import.merge_partial": "가져오기가 완료되지 않았습니다. 일부 기록이나 겔 제품이 저장되었을 수 있으니 확인 후 다시 시도하세요.",
-    "import.gel_products_conflict": "사용자 지정 겔 제품이 유효하지 않거나 기존 ID와 충돌하여 기존 기록 모델 보호를 위해 가져오지 않았습니다.",
 };
 
 export default PACK;
