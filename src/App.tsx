@@ -1104,7 +1104,8 @@ const AppContent = () => {
         isCoreAuthOpen;
     useEffect(() => {
         const SWIPE_BLOCKED = 'input, textarea, select, [contenteditable="true"], [role="slider"], .recharts-wrapper, .result-chart-plot, .home-chart-controls, .home-dose-activity-scroll, .home-quick-panel, .home-quick-panel-zone, .nav, .nav-drawer-zone, .history-floating-dock-card, .lab-floating-dock-card, .dose-panel.lab-time, .cg, .result-chart-range';
-        const getOrder = (): ViewKey[] => ['home', 'history', 'lab', 'account'];
+        // In the split layout History sits beside the overview and has no tab.
+        const order: ViewKey[] = isFoldSplit ? ['home', 'lab', 'account'] : ['home', 'history', 'lab', 'account'];
         const resetSurface = (animate: boolean) => {
             const el = swipeSurfaceRef.current;
             if (!el) return;
@@ -1150,7 +1151,7 @@ const AppContent = () => {
                 tabSwipeRef.current.mode = 'blocked';
                 return;
             }
-            if (getOrder().indexOf(currentView) === -1) {
+            if (order.indexOf(currentView) === -1) {
                 tabSwipeRef.current.mode = 'blocked';
                 return;
             }
@@ -1186,7 +1187,6 @@ const AppContent = () => {
                     return;
                 }
             }
-            const order = getOrder();
             const idx = order.indexOf(currentView);
             const atStart = idx === 0 && dx > 0;
             const atEnd = idx === order.length - 1 && dx < 0;
@@ -1232,7 +1232,6 @@ const AppContent = () => {
             const velocity = Math.abs(dx) / dt;
             const horizontal = wasDrag || Math.abs(dx) > Math.abs(dy) * 1.15;
             const shouldSwitch = horizontal && (Math.abs(dx) >= 48 || (Math.abs(dx) >= 28 && velocity >= 0.35));
-            const order = getOrder();
             const idx = order.indexOf(currentView);
             const nextIdx = dx < 0 ? idx + 1 : idx - 1;
             if (shouldSwitch && idx !== -1 && nextIdx >= 0 && nextIdx < order.length) {
@@ -1260,7 +1259,7 @@ const AppContent = () => {
             window.removeEventListener('pointercancel', onPointerCancel);
             resetSurface(false);
         };
-    }, [currentView, handleViewChange, hasBlockingOverlay]);
+    }, [currentView, handleViewChange, hasBlockingOverlay, isFoldSplit]);
 
     const handleEditEvent = (e: DoseEvent) => { setEditingEvent(e); setIsFormOpen(true); };
 
