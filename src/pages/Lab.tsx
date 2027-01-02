@@ -20,7 +20,7 @@ import { TimePage } from '../components/TimePage';
 import { useBackHandler } from '../utils/native/nativeBack';
 import { v4 as uuidv4 } from 'uuid';
 import { useDeviceTimeZone } from '../hooks/useDeviceTimeZone';
-import { AdaptiveSheet, useMediaQuery } from '../ui/proto';
+import { AdaptiveSheet } from '../ui/proto';
 import { Icon as SpriteIcon } from '../ui/SvgDefs';
 import { useScrollParent } from '../hooks/useScrollParent';
 
@@ -368,9 +368,7 @@ const Lab: React.FC<LabProps> = ({
     const { showDialog } = useDialog();
     const rootRef = useRef<HTMLDivElement>(null);
     const scrollParent = useScrollParent(rootRef);
-    const isDesktop = useMediaQuery('(min-width: 760px)');
     const [rightScrollEl, setRightScrollEl] = useState<HTMLDivElement | null>(null);
-    const listScrollParent = isDesktop ? (rightScrollEl ?? scrollParent) : scrollParent;
 
     // Which record the sheet is editing (null = the add form). The sheet is open
     // when either this or the App's FAB flag says so.
@@ -408,6 +406,7 @@ const Lab: React.FC<LabProps> = ({
         mo.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         return () => mo.disconnect();
     }, []);
+    const listScrollParent = isDesktop ? (rightScrollEl ?? scrollParent) : scrollParent;
     useBackHandler(quickJournalOpen, () => {
         setQuickJournalOpen(false);
         return true;
@@ -1012,37 +1011,6 @@ const Lab: React.FC<LabProps> = ({
                                         </div>
                                     )}
                                 </>
-                            )}
-                                            {t('lab.clear_all')}
-                                        </button>
-                                    )}
-                                </div>
-                            )}
-                            {labResults.length === 0 ? (
-                                <div className="card">
-                                    <div className="empty">
-                                        <BloodVial level={0} mode={isTransmasc ? 'transmasc' : 'transfem'} size={64} />
-                                        <p style={{ marginTop: 10 }}>{t('lab.empty')}</p>
-                                    </div>
-                                </div>
-                            ) : (
-                                <ResultList
-                                    rows={labRows}
-                                    lang={lang}
-                                    t={t}
-                                    onOpen={openLabResult}
-                                    scrollParent={scrollParent}
-                                    headerAction={!isDesktop ? (
-                                        <button
-                                            type="button"
-                                            onClick={onClearLabResults}
-                                            className="btn x lab-side-clear-btn"
-                                            style={{ color: 'var(--err)', height: 26, minHeight: 26, padding: '0 10px', fontSize: 11.5, fontWeight: 600 }}
-                                        >
-                                            {t('lab.clear_all')}
-                                        </button>
-                                    ) : undefined}
-                                />
                             )}
                         </div>
                     </div>
