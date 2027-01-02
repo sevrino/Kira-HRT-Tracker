@@ -99,14 +99,18 @@ input, select, textarea { font: inherit; color: inherit; }
     top: 0;
     left: 0;
     right: 0;
+    bottom: auto;
     z-index: 131;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    min-height: min(68dvh, 560px);
-    max-height: 86dvh;
-    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 14px;
-    border-radius: 0 0 32px 32px;
+    gap: 12px;
+    height: auto;
+    min-height: 0;
+    max-height: 92dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 0 0 28px 28px;
     background: var(--sc);
     color: var(--on);
     box-shadow: 0 18px 42px color-mix(in srgb, var(--on) 14%, transparent);
@@ -171,13 +175,13 @@ input, select, textarea { font: inherit; color: inherit; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-height: 54px;
-    padding: 8px 6px;
-    border-radius: 20px;
+    gap: 4px;
+    min-height: 48px;
+    padding: 6px 6px;
+    border-radius: 16px;
     background: var(--sch);
     color: var(--on);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -365,22 +369,22 @@ input, select, textarea { font: inherit; color: inherit; }
 }
 .home-quick-panel-alert-empty {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    min-height: 96px;
-    padding: 16px 14px;
-    border-radius: 20px;
+    min-height: 42px;
+    padding: 8px 14px;
+    border-radius: 16px;
     background: color-mix(in srgb, var(--sch) 68%, transparent);
     color: var(--var);
-    font-size: 13px;
+    font-size: 12.5px;
     text-align: center;
 }
 .home-quick-panel-patches {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
 }
 .home-quick-panel-patch,
 .home-quick-panel-alert {
@@ -388,11 +392,11 @@ input, select, textarea { font: inherit; color: inherit; }
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 10px 14px;
-    border-radius: 20px;
+    padding: 8px 12px;
+    border-radius: 16px;
     background: color-mix(in srgb, var(--color-m3-chart-series-2) 10%, var(--bg));
     color: var(--on);
-    font-size: 13px;
+    font-size: 12.5px;
 }
 .home-quick-panel-alert {
     background: var(--bg);
@@ -414,36 +418,54 @@ input, select, textarea { font: inherit; color: inherit; }
     font-weight: 700;
 }
 .home-quick-panel-patch-meta span {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--var);
 }
 .home-quick-panel-freq {
     margin-top: auto;
-    padding-top: 10px;
+    padding-top: 8px;
     border-top: 1px solid color-mix(in srgb, var(--on) 7%, transparent);
 }
 .home-quick-panel-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 }
 .home-quick-panel-chip {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    min-height: 40px;
-    padding: 0 14px;
+    justify-content: center;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 36px;
+    padding: 6px 10px;
     border-radius: 999px;
     background: var(--sch);
     color: var(--on);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
+    line-height: 1.2;
     transition: transform .22s var(--spring-settled), background .2s var(--spring-settled);
+}
+.home-quick-panel-chip > span {
+    white-space: normal;
+    word-break: keep-all;
+    text-align: center;
+}
+.home-quick-panel-chip > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
 }
 .home-quick-panel-chip:active {
     transform: scale(0.96);
 }
 .home-quick-panel-chip.is-primary {
+    flex: 0 0 auto;
+    min-height: 34px;
+    height: 34px;
+    padding: 0 15px;
     background: var(--pri);
     color: var(--onpri);
 }
@@ -497,6 +519,8 @@ body.desktop .home-quick-panel {
         grid-template-rows: auto auto auto auto;
         align-items: start;
         gap: 7px 14px;
+        bottom: auto;
+        height: auto;
         max-width: min(880px, calc(100vw - 24px));
         min-height: 0;
         max-height: calc(100dvh - 10px);
