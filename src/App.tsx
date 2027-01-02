@@ -105,8 +105,8 @@ const AppContent = () => {
     // The prototype's two shells (compact bottom bar / horizontal landscape header)
     // and its press morph are document-level behaviours, so they are installed
     // once here rather than in each screen.
-    useViewportMode();
-    useFoldPosture();
+    const isDesktop = useViewportMode();
+    const isTabletop = useFoldPosture();
     usePressMorph();
 
     /**
@@ -386,18 +386,21 @@ const AppContent = () => {
         navItems,
     } = useAppNavigation(initialView);
 
-    const [isFoldSplit, setIsFoldSplit] = useState(() => {
+    const [fitsFoldSplit, setFitsFoldSplit] = useState(() => {
         if (typeof window === 'undefined' || !window.matchMedia) return false;
         return window.matchMedia('(min-width: 560px) and (max-width: 1023px) and (min-height: 561px) and (min-aspect-ratio: 7/10)').matches;
     });
     useEffect(() => {
         if (typeof window === 'undefined' || !window.matchMedia) return;
         const mql = window.matchMedia('(min-width: 560px) and (max-width: 1023px) and (min-height: 561px) and (min-aspect-ratio: 7/10)');
-        const onChange = (e: MediaQueryListEvent) => setIsFoldSplit(e.matches);
-        setIsFoldSplit(mql.matches);
+        const onChange = (e: MediaQueryListEvent) => setFitsFoldSplit(e.matches);
+        setFitsFoldSplit(mql.matches);
         mql.addEventListener('change', onChange);
         return () => mql.removeEventListener('change', onChange);
     }, []);
+    // foldable.css lays out the split pane only outside these two modes. History
+    // keeps its own tab in both, or there would be no way to reach it.
+    const isFoldSplit = fitsFoldSplit && !isDesktop && !isTabletop;
     useEffect(() => {
         if (isFoldSplit && currentView === 'history') {
             handleViewChange('home');

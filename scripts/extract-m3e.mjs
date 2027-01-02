@@ -115,7 +115,7 @@ css += `
 .snack{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--on);color:var(--bg);border-radius:16px;padding:12px 10px 12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.3,1.5,.5,1);z-index:30}
 body.desktop .snack{left:auto;right:28px;bottom:24px;min-width:320px}
 .snack.show{opacity:1;transform:none;pointer-events:auto}
-.snack button{border:0;background:none;color:var(--pri);font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
+.snack button{border:0;background:none;color:var(--pric);font:inherit;font-weight:700;padding:6px 12px;cursor:pointer}
 	/* The one place a web component has to be nudged: the snackbar and bottom
    sheet sit on the prototype's container colour, not the default surface. */
 m3e-bottom-sheet::part(container){background:var(--sc);border-radius:32px 32px 0 0}
