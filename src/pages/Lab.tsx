@@ -184,7 +184,8 @@ const ResultList: React.FC<{
     t: (key: string) => string;
     onOpen: (res: LabResult) => void;
     scrollParent: HTMLElement | null;
-}> = ({ rows, lang, t, onOpen, scrollParent }) => {
+    headerAction?: React.ReactNode;
+}> = ({ rows, lang, t, onOpen, scrollParent, headerAction }) => {
     const zone = useDeviceTimeZone();
     const dayLabel = useMemo(() => createDayLabelFormatter(lang, zone), [lang, zone]);
     const sections = useMemo(() => {
@@ -200,11 +201,20 @@ const ResultList: React.FC<{
         return Array.from(map, ([key, items]) => ({ key, items }));
     }, [rows, zone]);
 
-    const renderSection = ({ items }: typeof sections[number]) => (
+    const renderSection = ({ items }: typeof sections[number], index: number) => (
         <div style={{ paddingBottom: 8 }}>
-            <div className="lab" style={{ margin: 0, padding: '10px 8px 6px' }}>
-                {dayLabel(new Date(recordInstant(items[0].res)))}
-            </div>
+            {index === 0 && headerAction ? (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '2px 2px 6px 8px' }}>
+                    <div className="lab" style={{ margin: 0, padding: 0 }}>
+                        {dayLabel(new Date(recordInstant(items[0].res)))}
+                    </div>
+                    {headerAction}
+                </div>
+            ) : (
+                <div className="lab" style={{ margin: 0, padding: '10px 8px 6px' }}>
+                    {dayLabel(new Date(recordInstant(items[0].res)))}
+                </div>
+            )}
             <div className="list">
                 {items.map((row, i) => (
                     <LabItemRow
@@ -237,12 +247,12 @@ const ResultList: React.FC<{
                         customScrollParent={scrollParent}
                         data={sections}
                         computeItemKey={(_, section) => section.key}
-                        itemContent={(_, section) => (
-                            <div style={{ paddingBottom: 3 }}>{renderSection(section)}</div>
+                        itemContent={(index, section) => (
+                            <div style={{ paddingBottom: 3 }}>{renderSection(section, index)}</div>
                         )}
                     />
-                ) : sections.map((section) => (
-                    <React.Fragment key={section.key}>{renderSection(section)}</React.Fragment>
+                ) : sections.map((section, index) => (
+                    <React.Fragment key={section.key}>{renderSection(section, index)}</React.Fragment>
                 ))}
             </div>
         </>
@@ -958,19 +968,24 @@ const Lab: React.FC<LabProps> = ({
                                 </div>
                             )}
 
-                            <div className="lab-side-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                                <div className="lab" style={{ marginTop: 0, paddingLeft: 4 }}>{t('lab.title')}</div>
-                                {labResults.length > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={onClearLabResults}
-                                        className="btn x lab-side-clear-btn"
-                                        style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12, fontWeight: 600 }}
-                                    >
-                                        {t('lab.clear_all')}
-                                    </button>
-                                )}
-                            </div>
+                            {isDesktop && (
+                                <div
+                                    className="lab-side-header"
+                                    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}
+                                >
+                                    <div className="lab" style={{ marginTop: 0, paddingLeft: 4 }}>{t('lab.title')}</div>
+                                    {labResults.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={onClearLabResults}
+                                            className="btn x lab-side-clear-btn"
+                                            style={{ color: 'var(--err)', height: 30, minHeight: 30, padding: '0 10px', fontSize: 12, fontWeight: 600 }}
+                                        >
+                                            {t('lab.clear_all')}
+                                        </button>
+                                    )}
+                                </div>
+                            )}
                             {labResults.length === 0 ? (
                                 <div className="card">
                                     <div className="empty">
@@ -979,7 +994,23 @@ const Lab: React.FC<LabProps> = ({
                                     </div>
                                 </div>
                             ) : (
-                                <ResultList rows={labRows} lang={lang} t={t} onOpen={openLabResult} scrollParent={scrollParent} />
+                                <ResultList
+                                    rows={labRows}
+                                    lang={lang}
+                                    t={t}
+                                    onOpen={openLabResult}
+                                    scrollParent={scrollParent}
+                                    headerAction={!isDesktop ? (
+                                        <button
+                                            type="button"
+                                            onClick={onClearLabResults}
+                                            className="btn x lab-side-clear-btn"
+                                            style={{ color: 'var(--err)', height: 26, minHeight: 26, padding: '0 10px', fontSize: 11.5, fontWeight: 600 }}
+                                        >
+                                            {t('lab.clear_all')}
+                                        </button>
+                                    ) : undefined}
+                                />
                             )}
                         </div>
                     </div>

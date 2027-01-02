@@ -1352,16 +1352,16 @@ body:not(.desktop) #p3 #hub > h1 {
 }
 body:not(.desktop) .lab-floating-dock-card {
     position: fixed;
-    left: 16px;
-    right: 16px;
-    bottom: calc(28px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
+    left: 12px;
+    right: 12px;
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--app-safe-bottom, 0px)));
     z-index: 40;
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 10px 12px;
+    padding: 8px 10px;
     margin: 0;
-    border-radius: 28px;
+    border-radius: 26px;
     background: color-mix(in srgb, var(--bg) 92%, var(--sc));
     backdrop-filter: blur(14px);
     border: 1px solid color-mix(in srgb, var(--pri) 16%, var(--sch));
@@ -1390,7 +1390,7 @@ body:not(.desktop) .lab-floating-dock-card.is-expanded {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 5px;
 }
 .lab-floating-composer-wrap {
     display: grid;
@@ -1564,20 +1564,34 @@ body:not(.desktop) .lab-floating-dock-card.is-expanded {
     font-size: 13px;
     font-weight: 600;
 }
+.lab-floating-dock-card .history-floating-add-btn {
+    height: 34px;
+    padding: 0 11px;
+    gap: 4px;
+    font-size: 12px;
+    flex: 0 0 auto;
+}
+.lab-floating-dock-card .history-floating-add-btn > svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+}
 .lab-floating-dock-card .history-floating-add-btn:disabled {
     opacity: 0.45;
 }
 .lab-floating-journal-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 4px;
+    flex: 0 0 auto;
     min-width: 0;
-    height: 36px;
-    padding: 0 12px;
+    height: 34px;
+    padding: 0 10px;
     border-radius: 999px;
     background: var(--sch);
     color: var(--on);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     transition: transform .2s var(--spring-settled), background .2s var(--spring-settled), color .2s var(--spring-settled);
@@ -1587,8 +1601,8 @@ body:not(.desktop) .lab-floating-dock-card.is-expanded {
     color: var(--onpric);
 }
 .lab-floating-journal-btn > svg {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     flex: none;
 }
 .lab-floating-journal-btn:active {
@@ -1611,23 +1625,31 @@ body:not(.desktop) .lab-floating-dock-card.is-expanded {
 .lab-floating-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex: none;
+    justify-content: flex-end;
+    gap: 5px;
+    flex: 1 1 auto;
+    min-width: 0;
 }
 .lab-floating-scan-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    height: 36px;
-    padding: 0 12px;
+    gap: 4px;
+    flex: 0 0 auto;
+    height: 34px;
+    padding: 0 10px;
     border-radius: 999px;
     background: var(--secc);
     color: var(--onsecc);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     white-space: nowrap;
     transition: transform .2s var(--spring-settled);
+}
+.lab-floating-scan-btn > svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
 }
 .lab-floating-scan-btn:active {
     transform: scale(0.96);
